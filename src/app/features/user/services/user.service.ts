@@ -147,6 +147,6 @@ export class UserService {
       return;
     }
 
-    document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
+    document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax; Secure`;
   }
 }
