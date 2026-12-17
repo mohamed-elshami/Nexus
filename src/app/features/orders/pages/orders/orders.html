@@ -1,0 +1,19 @@
+<section class="container-nexus flex flex-col gap-space-lg py-space-lg">
+  <app-breadcrumbs [items]="breadcrumbItems" />
+
+  <div class="flex flex-col items-center rounded-2xl bg-surface-container-lowest p-space-xl text-center shadow-sm">
+    <span class="material-symbols-outlined mb-space-md text-[64px] text-on-surface-variant"
+      >package_2</span
+    >
+    <h1 class="font-display text-headline-md text-on-surface">Order history</h1>
+    <p class="mt-space-xs max-w-md text-body-md text-on-surface-variant">
+      Your past orders will show up here once this page is connected to the API.
+    </p>
+    <a
+      routerLink="/products"
+      class="mt-space-lg flex h-11 items-center justify-center rounded-lg bg-primary px-space-xl text-label-lg text-on-primary"
+    >
+      Continue Shopping
+    </a>
+  </div>
+</section>
