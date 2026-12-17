@@ -71,6 +71,19 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'cart',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Shopping Bag',
+            description:
+              'Review items in your Nexus cart, update quantities, and prepare for secure checkout.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () => import('./features/cart/pages/cart/cart').then((m) => m.Cart),
+      },
+      {
         path: 'profile',
         canActivate: [authGuard],
         data: {

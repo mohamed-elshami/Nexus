@@ -17,6 +17,7 @@ import { API_ENDPOINTS } from '../../../../core/constants/api-endpoints';
 import { PageMeta } from '../../../../core/seo/page-meta';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrumbs/breadcrumb.model';
 import { Breadcrumbs } from '../../../../shared/components/breadcrumbs/breadcrumbs';
+import { CartService } from '../../../cart/services/cart.service';
 import { Product, Products } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
 
@@ -27,10 +28,15 @@ import { ProductService } from '../../services/product.service';
 })
 export class ProductDetails implements OnInit {
   private readonly productService = inject(ProductService);
+  private readonly cartService = inject(CartService);
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pageMeta = inject(PageMeta);
+
+  readonly cartMutating = this.cartService.mutating;
+  readonly cartPendingProductId = this.cartService.pendingProductId;
+  readonly cartMessage = this.cartService.message;
 
   readonly product = this.productService.product;
   readonly loading = this.productService.loading;
@@ -247,12 +253,23 @@ export class ProductDetails implements OnInit {
   }
 
   onAddToCart(): void {
+    const item = this.product();
+    if (!item) {
+      return;
+    }
+    this.cartService.addToCart(item._id, this.quantity());
     this.cartAlertVisible.set(true);
     window.setTimeout(() => this.cartAlertVisible.set(false), 3200);
   }
 
   onBuyNow(): void {
-    // Checkout not wired yet
+    this.onAddToCart();
+  }
+
+  addRelatedToCart(productId: string, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.cartService.addToCart(productId);
   }
 
   submitReview(): void {

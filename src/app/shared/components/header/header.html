@@ -152,14 +152,18 @@
               class="material-symbols-outlined flex items-center justify-center text-[22px] leading-none text-primary"
               >shopping_bag</span
             >
-            <span
-              class="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-on-primary"
-              >0</span
-            >
+            @if (cartItemCount() > 0) {
+              <span
+                class="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[10px] font-bold text-on-primary"
+                >{{ cartItemCount() }}</span
+              >
+            }
           </div>
           <div class="hidden flex-col text-left sm:flex">
             <span class="text-[11px] leading-none text-on-surface-variant">Cart Total</span>
-            <span class="text-label-md leading-tight font-semibold text-on-surface">$0.00</span>
+            <span class="text-label-md leading-tight font-semibold text-on-surface"
+              >{{ cartTotal() | number }} EGP</span
+            >
           </div>
         </a>
 

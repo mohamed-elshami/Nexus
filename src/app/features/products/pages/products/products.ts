@@ -25,6 +25,7 @@ import {
   ProductFilterValue,
   ProductFilters,
 } from '../../components/product-filters/product-filters';
+import { CartService } from '../../../cart/services/cart.service';
 import { Product, ProductQueryParams } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
 
@@ -48,6 +49,7 @@ export class Products implements OnInit {
   private readonly categoryService = inject(CategoryService);
   private readonly brandService = inject(BrandService);
   private readonly subcategoryService = inject(SubcategoryService);
+  private readonly cartService = inject(CartService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
@@ -336,8 +338,8 @@ export class Products implements OnInit {
     this.filtersOpen.set(false);
   }
 
-  onAddToCart(_product: Product): void {
-    // Cart service not wired yet
+  onAddToCart(product: Product): void {
+    this.cartService.addToCart(product._id);
   }
 
   onToggleWishlist(_product: Product): void {

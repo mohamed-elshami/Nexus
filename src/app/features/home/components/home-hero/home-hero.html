@@ -111,13 +111,15 @@
               <span class="font-display text-headline-sm font-bold text-on-surface"
                 >{{ product.price | number }} EGP</span
               >
-              <a
-                class="flex items-center gap-1 rounded-lg bg-primary px-space-md py-1.5 text-label-md text-on-primary shadow-sm transition-colors hover:bg-on-primary-fixed-variant"
-                [routerLink]="['/products', product._id]"
+              <button
+                type="button"
+                class="flex items-center gap-1 rounded-lg bg-primary px-space-md py-1.5 text-label-md text-on-primary shadow-sm transition-colors hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                [disabled]="cartMutating() && cartPendingProductId() === product._id"
+                (click)="addToCart(product)"
               >
                 <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
-                <span>Add</span>
-              </a>
+                <span>{{ cartMutating() && cartPendingProductId() === product._id ? '…' : 'Add' }}</span>
+              </button>
             </div>
           </div>
         </article>
