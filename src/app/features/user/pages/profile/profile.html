@@ -1,0 +1,772 @@
+<section class="container-nexus flex flex-col gap-space-lg py-space-lg">
+  <app-breadcrumbs [items]="breadcrumbItems" />
+
+  @if (!user() && isAuthenticated()) {
+    <div
+      class="rounded-xl bg-surface-container-lowest p-space-xl text-center text-body-md text-on-surface-variant shadow-sm"
+    >
+      Loading your account…
+    </div>
+  } @else if (user(); as account) {
+    <!-- Account summary -->
+    <div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-lg shadow-sm">
+      <div
+        class="pointer-events-none absolute -top-20 -right-20 h-80 w-80 rounded-full bg-gradient-to-br from-primary/10 via-secondary/5 to-transparent blur-3xl"
+      ></div>
+      <div
+        class="pointer-events-none absolute -bottom-12 -left-12 h-64 w-64 rounded-full bg-gradient-to-tr from-surface-container-high/40 to-transparent blur-2xl"
+      ></div>
+
+      <div
+        class="relative z-10 flex flex-col justify-between gap-space-lg lg:flex-row lg:items-center"
+      >
+        <div class="flex items-center gap-space-md sm:gap-space-lg">
+          <div
+            class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-primary-container text-headline-lg font-bold text-on-primary shadow-md sm:h-28 sm:w-28"
+          >
+            {{ userInitial() }}
+          </div>
+          <div class="flex min-w-0 flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-space-xs sm:gap-space-sm">
+              <h1
+                class="font-display text-headline-md font-bold tracking-tight text-on-surface sm:text-headline-lg"
+              >
+                {{ account.name }}
+              </h1>
+              <span
+                class="inline-flex items-center gap-1 rounded-full bg-primary-fixed px-2.5 py-0.5 text-label-sm font-semibold text-on-primary-fixed"
+              >
+                <span
+                  class="material-symbols-outlined text-[14px]"
+                  style="font-variation-settings: 'FILL' 1"
+                  >verified</span
+                >
+                Verified Member
+              </span>
+            </div>
+            <div
+              class="mt-0.5 flex flex-wrap items-center gap-x-space-md gap-y-1 text-body-sm text-on-surface-variant"
+            >
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px] text-outline">mail</span>
+                {{ account.email }}
+              </span>
+              @if (account.phone) {
+                <span class="hidden text-outline-variant sm:inline">•</span>
+                <span class="flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px] text-outline">call</span>
+                  {{ account.phone }}
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="grid shrink-0 grid-cols-2 gap-space-sm sm:grid-cols-2">
+          <div
+            class="flex min-w-[124px] flex-col justify-between rounded-xl bg-surface-container-low p-space-md"
+          >
+            <span class="flex items-center gap-1 text-label-sm text-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px] text-primary">pin_drop</span>
+              Saved Places
+            </span>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="font-display text-headline-md font-bold text-on-surface">{{
+                addressCount()
+              }}</span>
+              <span class="text-label-sm font-medium text-outline">Addresses</span>
+            </div>
+          </div>
+          <div
+            class="flex min-w-[124px] flex-col justify-between rounded-xl bg-surface-container-low p-space-md"
+          >
+            <span class="flex items-center gap-1 text-label-sm text-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px] text-primary">favorite</span>
+              Wishlist
+            </span>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="font-display text-headline-md font-bold text-on-surface">{{
+                wishlistCount()
+              }}</span>
+              <span class="text-label-sm font-medium text-outline">Items</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 items-start gap-space-lg lg:grid-cols-12">
+      <!-- Sidebar -->
+      <aside class="flex flex-col gap-space-md lg:sticky lg:top-40 lg:col-span-3">
+        <div
+          class="flex flex-col gap-1 rounded-xl bg-surface-container-lowest p-space-sm shadow-sm"
+        >
+          <button
+            type="button"
+            class="flex items-center justify-between rounded-lg px-space-md py-space-sm transition-colors"
+            [class.bg-surface-container]="activeSection() === 'profile'"
+            [class.text-primary]="activeSection() === 'profile'"
+            [class.font-semibold]="activeSection() === 'profile'"
+            [class.text-on-surface-variant]="activeSection() !== 'profile'"
+            (click)="goToSection('profile')"
+          >
+            <span class="flex items-center gap-space-sm">
+              <span
+                class="material-symbols-outlined text-[20px]"
+                [style.font-variation-settings]="
+                  activeSection() === 'profile' ? `'FILL' 1` : null
+                "
+                >badge</span
+              >
+              <span class="text-label-md">Profile &amp; Security</span>
+            </span>
+            @if (activeSection() === 'profile') {
+              <span class="h-4 w-1.5 rounded-full bg-primary"></span>
+            }
+          </button>
+          <button
+            type="button"
+            class="flex items-center justify-between rounded-lg px-space-md py-space-sm transition-colors"
+            [class.bg-surface-container]="activeSection() === 'addresses'"
+            [class.text-primary]="activeSection() === 'addresses'"
+            [class.font-semibold]="activeSection() === 'addresses'"
+            [class.text-on-surface-variant]="activeSection() !== 'addresses'"
+            (click)="goToSection('addresses')"
+          >
+            <span class="flex items-center gap-space-sm">
+              <span class="material-symbols-outlined text-[20px]">home_pin</span>
+              <span class="text-label-md">Saved Addresses</span>
+            </span>
+            <span
+              class="rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant"
+              >{{ addressCount() }}</span
+            >
+          </button>
+          <a
+            routerLink="/orders"
+            class="flex items-center justify-between rounded-lg px-space-md py-space-sm text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface"
+          >
+            <span class="flex items-center gap-space-sm">
+              <span class="material-symbols-outlined text-[20px]">package_2</span>
+              <span class="text-label-md">My Orders &amp; Tracking</span>
+            </span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main column -->
+      <div class="flex flex-col gap-space-lg lg:col-span-9">
+        <!-- Personal information -->
+        <section
+          id="profile"
+          class="scroll-mt-40 rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+        >
+          <div class="mb-space-md flex items-center justify-between pb-space-sm">
+            <div>
+              <h2 class="font-display text-headline-sm font-bold text-on-surface">
+                Personal Information
+              </h2>
+              <p class="text-body-sm text-on-surface-variant">
+                Update your core profile details and verified delivery contacts.
+              </p>
+            </div>
+            <span
+              class="hidden items-center gap-1 rounded-full bg-secondary-fixed px-2.5 py-1 text-label-sm font-semibold text-secondary sm:inline-flex"
+            >
+              <span class="material-symbols-outlined text-[14px]">lock</span>
+              Encrypted &amp; Protected
+            </span>
+          </div>
+
+          @if (error() && statusScope() === 'profile' && !serverField()) {
+            <p
+              class="mb-space-md rounded-lg bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"
+              role="alert"
+            >
+              {{ error() }}
+            </p>
+          }
+          @if (message() && statusScope() === 'profile') {
+            <p
+              class="mb-space-md rounded-lg bg-secondary-fixed px-space-md py-space-sm text-body-sm text-secondary"
+              role="status"
+            >
+              {{ message() }}
+            </p>
+          }
+
+          <form class="flex flex-col gap-space-md" [formGroup]="profileForm" (submit)="onSaveProfile($event)">
+            <div class="grid grid-cols-1 gap-space-md md:grid-cols-2">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-label-md font-semibold text-on-surface" for="fullName">
+                  Full Name <span class="text-error">*</span>
+                </label>
+                <div class="relative">
+                  <span
+                    class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[20px] text-outline"
+                    >person</span
+                  >
+                  <input
+                    id="fullName"
+                    type="text"
+                    formControlName="name"
+                    class="h-11 w-full rounded-lg bg-surface-container-low pr-space-md pl-10 text-body-md text-on-surface transition-all focus:bg-surface-container-lowest focus:outline-none"
+                    [class.ring-2]="showProfileError('name')"
+                    [class.ring-error]="showProfileError('name')"
+                    [class.focus:ring-primary/20]="!showProfileError('name')"
+                    [class.focus:ring-2]="!showProfileError('name')"
+                  />
+                </div>
+                @if (showProfileError('name')) {
+                  <p class="text-body-sm text-error">{{ profileFieldMessage('name') }}</p>
+                }
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-label-md font-semibold text-on-surface" for="userEmail">
+                    Email Address <span class="text-error">*</span>
+                  </label>
+                  <span class="inline-flex items-center gap-1 text-label-sm font-semibold text-secondary">
+                    <span
+                      class="material-symbols-outlined text-[14px]"
+                      style="font-variation-settings: 'FILL' 1"
+                      >check_circle</span
+                    >
+                    Verified
+                  </span>
+                </div>
+                <div class="relative">
+                  <span
+                    class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[20px] text-outline"
+                    >mail</span
+                  >
+                  <input
+                    id="userEmail"
+                    type="email"
+                    formControlName="email"
+                    class="h-11 w-full rounded-lg bg-surface-container-low pr-space-md pl-10 text-body-md text-on-surface transition-all focus:bg-surface-container-lowest focus:outline-none"
+                    [class.ring-2]="showProfileError('email')"
+                    [class.ring-error]="showProfileError('email')"
+                    [class.focus:ring-primary/20]="!showProfileError('email')"
+                    [class.focus:ring-2]="!showProfileError('email')"
+                  />
+                </div>
+                @if (showProfileError('email')) {
+                  <p class="text-body-sm text-error">{{ profileFieldMessage('email') }}</p>
+                }
+              </div>
+
+              <div class="flex flex-col gap-1.5 md:col-span-2 md:max-w-md">
+                <label class="text-label-md font-semibold text-on-surface" for="userPhone">
+                  Mobile Number <span class="text-error">*</span>
+                </label>
+                <div
+                  class="flex h-11 items-center overflow-hidden rounded-lg bg-surface-container-low transition-all focus-within:bg-surface-container-lowest"
+                  [class.ring-2]="showProfileError('phone')"
+                  [class.ring-error]="showProfileError('phone')"
+                  [class.focus-within:ring-2]="!showProfileError('phone')"
+                  [class.focus-within:ring-primary/20]="!showProfileError('phone')"
+                >
+                  <div
+                    class="flex shrink-0 items-center gap-1.5 bg-surface-container px-3 py-2 text-label-md font-semibold text-on-surface select-none"
+                  >
+                    <span>+20</span>
+                  </div>
+                  <input
+                    id="userPhone"
+                    type="tel"
+                    formControlName="phone"
+                    class="h-full w-full bg-transparent px-space-md text-body-md text-on-surface focus:outline-none"
+                  />
+                </div>
+                @if (showProfileError('phone')) {
+                  <p class="text-body-sm text-error">{{ profileFieldMessage('phone') }}</p>
+                }
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-space-sm pt-space-sm">
+              <button
+                type="button"
+                class="h-11 rounded-lg px-space-lg text-label-lg font-semibold text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+                (click)="onResetProfile()"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="flex h-11 items-center gap-1.5 rounded-lg bg-primary px-space-lg text-label-lg font-semibold text-on-primary shadow-sm transition-colors hover:bg-on-primary-fixed-variant disabled:opacity-60"
+                [disabled]="loading() && pending() === 'profile'"
+              >
+                <span class="material-symbols-outlined text-[18px]">check</span>
+                {{ loading() && pending() === 'profile' ? 'Saving…' : 'Save Changes' }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Password -->
+        <section class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm">
+          <div class="mb-space-md flex items-center justify-between pb-space-sm">
+            <div>
+              <h2 class="font-display text-headline-sm font-bold text-on-surface">
+                Password &amp; Authentication
+              </h2>
+              <p class="text-body-sm text-on-surface-variant">
+                Ensure your account is protected by a strong, unique passkey.
+              </p>
+            </div>
+            <span class="material-symbols-outlined text-[24px] text-outline">key</span>
+          </div>
+
+          @if (error() && statusScope() === 'password' && !serverField()) {
+            <p
+              class="mb-space-md rounded-lg bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"
+              role="alert"
+            >
+              {{ error() }}
+            </p>
+          }
+          @if (message() && statusScope() === 'password') {
+            <p
+              class="mb-space-md rounded-lg bg-secondary-fixed px-space-md py-space-sm text-body-sm text-secondary"
+              role="status"
+            >
+              {{ message() }}
+            </p>
+          }
+
+          <form
+            class="flex flex-col gap-space-md"
+            [formGroup]="passwordForm"
+            (submit)="onUpdatePassword($event)"
+          >
+            <div class="grid grid-cols-1 gap-space-md md:grid-cols-3">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-label-md font-semibold text-on-surface" for="currentPassword"
+                  >Current Password</label
+                >
+                <div class="relative">
+                  <input
+                    id="currentPassword"
+                    formControlName="currentPassword"
+                    [type]="showCurrentPassword() ? 'text' : 'password'"
+                    class="h-11 w-full rounded-lg bg-surface-container-low pr-10 pl-space-md text-body-md text-on-surface transition-all focus:bg-surface-container-lowest focus:outline-none"
+                    [class.ring-2]="showPasswordError('currentPassword')"
+                    [class.ring-error]="showPasswordError('currentPassword')"
+                    [class.focus:ring-primary/20]="!showPasswordError('currentPassword')"
+                    [class.focus:ring-2]="!showPasswordError('currentPassword')"
+                  />
+                  <button
+                    type="button"
+                    class="material-symbols-outlined absolute top-1/2 right-3 -translate-y-1/2 text-[18px] text-outline hover:text-on-surface"
+                    (click)="showCurrentPassword.update((v) => !v)"
+                  >
+                    {{ showCurrentPassword() ? 'visibility' : 'visibility_off' }}
+                  </button>
+                </div>
+                @if (showPasswordError('currentPassword')) {
+                  <p class="text-body-sm text-error">{{ passwordFieldMessage('currentPassword') }}</p>
+                }
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="text-label-md font-semibold text-on-surface" for="newPassword"
+                  >New Password</label
+                >
+                <div class="relative">
+                  <input
+                    id="newPassword"
+                    formControlName="password"
+                    [type]="showNewPassword() ? 'text' : 'password'"
+                    placeholder="Enter new password"
+                    class="h-11 w-full rounded-lg bg-surface-container-low pr-10 pl-space-md text-body-md text-on-surface transition-all focus:bg-surface-container-lowest focus:outline-none"
+                    [class.ring-2]="showPasswordError('password')"
+                    [class.ring-error]="showPasswordError('password')"
+                    [class.focus:ring-primary/20]="!showPasswordError('password')"
+                    [class.focus:ring-2]="!showPasswordError('password')"
+                  />
+                  <button
+                    type="button"
+                    class="material-symbols-outlined absolute top-1/2 right-3 -translate-y-1/2 text-[18px] text-outline hover:text-on-surface"
+                    (click)="showNewPassword.update((v) => !v)"
+                  >
+                    {{ showNewPassword() ? 'visibility' : 'visibility_off' }}
+                  </button>
+                </div>
+                @if (showPasswordError('password')) {
+                  <p class="text-body-sm text-error">{{ passwordFieldMessage('password') }}</p>
+                }
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="text-label-md font-semibold text-on-surface" for="confirmPassword"
+                  >Confirm New Password</label
+                >
+                <div class="relative">
+                  <input
+                    id="confirmPassword"
+                    formControlName="rePassword"
+                    [type]="showConfirmPassword() ? 'text' : 'password'"
+                    placeholder="Re-type new password"
+                    class="h-11 w-full rounded-lg bg-surface-container-low pr-10 pl-space-md text-body-md text-on-surface transition-all focus:bg-surface-container-lowest focus:outline-none"
+                    [class.ring-2]="showPasswordError('rePassword') || passwordsMismatch()"
+                    [class.ring-error]="showPasswordError('rePassword') || passwordsMismatch()"
+                    [class.focus:ring-primary/20]="!showPasswordError('rePassword') && !passwordsMismatch()"
+                    [class.focus:ring-2]="!showPasswordError('rePassword') && !passwordsMismatch()"
+                  />
+                  <button
+                    type="button"
+                    class="material-symbols-outlined absolute top-1/2 right-3 -translate-y-1/2 text-[18px] text-outline hover:text-on-surface"
+                    (click)="showConfirmPassword.update((v) => !v)"
+                  >
+                    {{ showConfirmPassword() ? 'visibility' : 'visibility_off' }}
+                  </button>
+                </div>
+                @if (showPasswordError('rePassword') || passwordsMismatch()) {
+                  <p class="text-body-sm text-error">{{ passwordFieldMessage('rePassword') }}</p>
+                }
+              </div>
+            </div>
+
+            <div
+              class="flex flex-col justify-between gap-space-sm rounded-lg bg-surface-container-low p-space-md md:flex-row md:items-center"
+            >
+              <div class="flex max-w-md flex-1 flex-col gap-1">
+                <div class="flex items-center justify-between text-label-sm">
+                  <span class="font-medium text-on-surface-variant">Password Strength:</span>
+                  <span class="font-bold text-secondary">{{ passwordStrengthLabel() }}</span>
+                </div>
+                <div class="flex h-1.5 w-full gap-1 overflow-hidden rounded-full bg-surface-container">
+                  @for (step of [1, 2, 3, 4]; track step) {
+                    <div
+                      class="h-full w-1/4 rounded-full"
+                      [class.bg-secondary]="passwordStrength() >= step"
+                      [class.bg-transparent]="passwordStrength() < step"
+                    ></div>
+                  }
+                </div>
+                <p class="text-body-sm text-outline">
+                  Password must be at least 6 characters. Stronger passwords mix letters, numbers,
+                  and symbols.
+                </p>
+              </div>
+              <button
+                type="submit"
+                class="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-surface-container-highest px-space-lg text-label-lg font-semibold text-on-surface transition-colors hover:bg-primary hover:text-on-primary disabled:opacity-60"
+                [disabled]="loading() && pending() === 'password'"
+              >
+                <span class="material-symbols-outlined text-[18px]">lock_reset</span>
+                {{ loading() && pending() === 'password' ? 'Updating…' : 'Update Password' }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Saved addresses -->
+        <section id="addresses" class="scroll-mt-40 flex flex-col gap-space-md">
+          @if (error() && statusScope() === 'address' && !serverField() && !addressModalOpen()) {
+            <p
+              class="rounded-lg bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"
+              role="alert"
+            >
+              {{ error() }}
+            </p>
+          }
+          @if (message() && statusScope() === 'address') {
+            <p
+              class="rounded-lg bg-secondary-fixed px-space-md py-space-sm text-body-sm text-secondary"
+              role="status"
+            >
+              {{ message() }}
+            </p>
+          }
+
+          <div
+            class="flex flex-col justify-between gap-space-sm rounded-xl bg-surface-container-lowest p-space-md shadow-sm sm:flex-row sm:items-center"
+          >
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-display text-headline-sm font-bold text-on-surface">
+                  Saved Addresses
+                </h2>
+                <span
+                  class="rounded-full bg-surface-container px-2 py-0.5 text-label-sm font-semibold text-primary"
+                  >{{ addressCount() }} Total</span
+                >
+              </div>
+              <p class="text-body-sm text-on-surface-variant">
+                Manage your express delivery addresses for checkout.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-space-md text-label-md font-semibold text-on-primary shadow-sm transition-colors hover:bg-on-primary-fixed-variant"
+              (click)="openAddressModal()"
+            >
+              <span class="material-symbols-outlined text-[18px]">add_location_alt</span>
+              Add New Address
+            </button>
+          </div>
+
+          @if (addressesLoading() && !addresses().length) {
+            <div
+              class="rounded-xl bg-surface-container-lowest p-space-xl text-center text-body-md text-on-surface-variant shadow-sm"
+            >
+              Loading addresses…
+            </div>
+          } @else if (!addresses().length) {
+            <div
+              class="rounded-xl bg-surface-container-lowest p-space-xl text-center shadow-sm"
+            >
+              <span class="material-symbols-outlined mb-space-sm text-[40px] text-outline"
+                >location_off</span
+              >
+              <p class="font-display text-headline-sm text-on-surface">No saved addresses yet</p>
+              <p class="mt-1 text-body-sm text-on-surface-variant">
+                Add a delivery address to speed up checkout.
+              </p>
+            </div>
+          } @else {
+            <div class="grid grid-cols-1 gap-space-md md:grid-cols-2 xl:grid-cols-3">
+              @for (address of addresses(); track address._id; let first = $first) {
+                <div
+                  class="group relative flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-md shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div class="mb-space-sm flex items-start justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      @if (first) {
+                        <span
+                          class="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-label-sm font-semibold text-on-primary"
+                        >
+                          <span
+                            class="material-symbols-outlined text-[13px]"
+                            style="font-variation-settings: 'FILL' 1"
+                            >check_circle</span
+                          >
+                          PRIMARY
+                        </span>
+                      }
+                      <span
+                        class="inline-flex items-center gap-1 rounded-full bg-surface-container px-2 py-0.5 text-label-sm font-medium text-primary"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">{{
+                          addressIcon(address.name)
+                        }}</span>
+                        {{ address.name }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-1 flex-col gap-1.5">
+                    <div class="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
+                      <span
+                        class="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-outline"
+                        >location_on</span
+                      >
+                      <p class="line-clamp-3">{{ address.details }}</p>
+                    </div>
+                    <p class="pl-6 text-label-md font-semibold text-on-surface">
+                      {{ address.city }}
+                    </p>
+                    <div
+                      class="mt-1 flex items-center gap-1.5 pl-6 text-body-sm text-on-surface-variant"
+                    >
+                      <span class="material-symbols-outlined text-[16px] text-outline">phone</span>
+                      <span>{{ address.phone }}</span>
+                    </div>
+                  </div>
+
+                  <div
+                    class="-mx-space-md -mb-space-md mt-space-md flex items-center justify-between rounded-b-xl bg-surface-container-low/50 p-space-sm pt-space-md"
+                  >
+                    <span class="text-label-sm text-outline">Delivery address</span>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label="Edit address"
+                        class="flex items-center justify-center rounded-lg p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+                        (click)="openAddressModal(address)"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Delete address"
+                        class="flex items-center justify-center rounded-lg p-1.5 text-on-surface-variant transition-colors hover:bg-error-container/30 hover:text-error"
+                        (click)="onRemoveAddress(address)"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+  }
+</section>
+
+@if (addressModalOpen()) {
+  <div
+    class="fixed inset-0 z-[200] flex items-center justify-center bg-inverse-surface/40 p-4 backdrop-blur-sm"
+    (click)="closeAddressModal()"
+  >
+    <div
+      class="relative w-full max-w-xl overflow-hidden rounded-2xl bg-surface-container-lowest shadow-modal"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between bg-surface-container-low p-space-md">
+        <div class="flex items-center gap-2">
+          <div
+            class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-fixed text-primary"
+          >
+            <span class="material-symbols-outlined text-[20px]">pin_drop</span>
+          </div>
+          <div>
+            <h3 class="font-display text-headline-sm font-bold text-on-surface">
+              {{ editingAddressId() ? 'Edit Saved Address' : 'Add Saved Address' }}
+            </h3>
+            <p class="text-body-sm text-on-surface-variant">
+              Deliveries will be dispatched to this location.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label="Close modal"
+          class="rounded-lg p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+          (click)="closeAddressModal()"
+        >
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <form
+        class="flex flex-col gap-space-md p-space-lg"
+        [formGroup]="addressForm"
+        (submit)="onSaveAddress($event)"
+      >
+        @if (error() && statusScope() === 'address' && !serverField()) {
+          <p
+            class="rounded-lg bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"
+            role="alert"
+          >
+            {{ error() }}
+          </p>
+        }
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-label-md font-semibold text-on-surface">Address Label</label>
+          <div class="grid grid-cols-3 gap-space-xs">
+            @for (label of ['Home', 'Work', 'Other']; track label) {
+              <button
+                type="button"
+                class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-label-md transition-colors"
+                [class.bg-primary]="addressForm.controls.name.value === label"
+                [class.text-on-primary]="addressForm.controls.name.value === label"
+                [class.font-semibold]="addressForm.controls.name.value === label"
+                [class.bg-surface-container-low]="addressForm.controls.name.value !== label"
+                [class.text-on-surface]="addressForm.controls.name.value !== label"
+                (click)="addressForm.controls.name.setValue(label)"
+              >
+                <span class="material-symbols-outlined text-[16px]">{{
+                  label === 'Home' ? 'home' : label === 'Work' ? 'business' : 'location_away'
+                }}</span>
+                {{ label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+          <div class="flex flex-col gap-1.5 sm:col-span-2">
+            <label class="text-label-md font-semibold text-on-surface" for="addrCity"
+              >City / Governorate</label
+            >
+            <div class="relative">
+              <select
+                id="addrCity"
+                formControlName="city"
+                class="h-11 w-full appearance-none rounded-lg bg-surface-container-low px-space-md pr-10 text-body-md text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+              >
+                @for (city of cities; track city) {
+                  <option [value]="city">{{ city }}</option>
+                }
+              </select>
+              <span
+                class="material-symbols-outlined pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[18px] text-outline"
+                >expand_more</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-label-md font-semibold text-on-surface" for="addrDetails"
+            >Detailed Street, Building &amp; Apartment</label
+          >
+          <textarea
+            id="addrDetails"
+            formControlName="details"
+            rows="2"
+            class="w-full resize-none rounded-lg bg-surface-container-low p-space-sm text-body-md text-on-surface focus:outline-none"
+            [class.ring-2]="showAddressError('details')"
+            [class.ring-error]="showAddressError('details')"
+            [class.focus:ring-primary/20]="!showAddressError('details')"
+            [class.focus:ring-2]="!showAddressError('details')"
+          ></textarea>
+          @if (showAddressError('details')) {
+            <p class="text-body-sm text-error">{{ addressFieldMessage('details') }}</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-label-md font-semibold text-on-surface" for="addrPhone"
+            >Contact Phone Number</label
+          >
+          <div
+            class="flex h-11 items-center overflow-hidden rounded-lg bg-surface-container-low"
+            [class.ring-2]="showAddressError('phone')"
+            [class.ring-error]="showAddressError('phone')"
+            [class.focus-within:ring-2]="!showAddressError('phone')"
+            [class.focus-within:ring-primary/20]="!showAddressError('phone')"
+          >
+            <span class="shrink-0 px-2.5 text-label-md font-bold text-on-surface-variant">+20</span>
+            <input
+              id="addrPhone"
+              type="tel"
+              formControlName="phone"
+              class="h-full w-full bg-transparent px-space-sm text-body-md text-on-surface focus:outline-none"
+            />
+          </div>
+          @if (showAddressError('phone')) {
+            <p class="text-body-sm text-error">{{ addressFieldMessage('phone') }}</p>
+          }
+        </div>
+
+        <div class="flex items-center justify-end gap-space-sm pt-space-sm">
+          <button
+            type="button"
+            class="h-11 rounded-lg px-space-lg text-label-lg font-semibold text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+            (click)="closeAddressModal()"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="flex h-11 items-center gap-1.5 rounded-lg bg-primary px-space-xl text-label-lg font-semibold text-on-primary shadow-sm transition-colors hover:bg-on-primary-fixed-variant disabled:opacity-60"
+            [disabled]="loading() && pending() === 'address'"
+          >
+            <span class="material-symbols-outlined text-[18px]">save</span>
+            {{ editingAddressId() ? 'Update Address' : 'Save Address' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

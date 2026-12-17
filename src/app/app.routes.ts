@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { PageMetaData } from './core/seo/page-meta';
+import { authGuard } from './features/auth/guards/auth.guard';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { WebsiteLayout } from './layouts/website-layout/website-layout';
 
@@ -68,6 +69,25 @@ export const routes: Routes = [
           import('./features/products/pages/product-details/product-details').then(
             (m) => m.ProductDetails,
           ),
+      },
+      {
+        path: 'profile',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Profile & Addresses',
+            description:
+              'Update your Nexus profile details, change your password, and manage saved delivery addresses.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/user/pages/profile/profile').then((m) => m.Profile),
+      },
+      {
+        path: 'address',
+        redirectTo: 'profile',
+        pathMatch: 'full',
       },
     ],
   },
