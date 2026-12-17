@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, of } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { API_ENDPOINTS } from '../../../../core/constants/api-endpoints';
@@ -20,6 +20,7 @@ import { CartService } from '../../services/cart.service';
 export class Cart implements OnInit {
   private readonly cartService = inject(CartService);
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly items = this.cartService.items;
@@ -87,6 +88,10 @@ export class Cart implements OnInit {
 
   dismissStatus(): void {
     this.cartService.clearStatus();
+  }
+
+  goToCheckout(): void {
+    void this.router.navigateByUrl('/checkout');
   }
 
   private loadRecommendations(): void {

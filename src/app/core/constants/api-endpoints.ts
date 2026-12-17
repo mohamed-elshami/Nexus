@@ -42,4 +42,9 @@ export const API_ENDPOINTS = {
     item: (productId: string) => `/api/v2/cart/${productId}`,
     applyCoupon: '/api/v2/cart/applyCoupon',
   },
+  orders: {
+    cash: (cartId: string) => `/api/v2/orders/${cartId}`,
+    checkoutSession: (cartId: string) => `/api/v1/orders/checkout-session/${cartId}`,
+    byUser: (userId: string) => `/api/v1/orders/user/${userId}`,
+  },
 };

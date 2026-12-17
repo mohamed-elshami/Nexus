@@ -41,9 +41,21 @@ export class Login {
 
     effect(() => {
       if (this.authService.isAuthenticated()) {
-        void this.router.navigateByUrl('/');
+        const redirect = this.readRedirectTarget();
+        void this.router.navigateByUrl(redirect);
       }
     });
+  }
+
+  /** Prefer ?returnUrl=… (from guards / Stripe return races), else home. */
+  private readRedirectTarget(): string {
+    const tree = this.router.parseUrl(this.router.url);
+    const raw = tree.queryParams['returnUrl'];
+    const value = Array.isArray(raw) ? raw[0] : raw;
+    if (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')) {
+      return value;
+    }
+    return '/';
   }
 
   showError(controlName: 'email' | 'password'): boolean {

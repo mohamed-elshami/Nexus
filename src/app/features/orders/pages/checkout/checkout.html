@@ -1,0 +1,505 @@
+<section class="container-nexus flex flex-col gap-space-lg py-space-lg">
+  <div class="flex flex-col gap-space-md md:flex-row md:items-center md:justify-between">
+    <app-breadcrumbs [items]="breadcrumbItems" />
+    <div
+      class="inline-flex items-center gap-space-xs self-start rounded-full bg-surface-container-high px-space-sm py-1 text-label-sm text-on-surface-variant shadow-sm"
+    >
+      <span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+      <span>End-to-End 256-Bit SSL Encrypted Session</span>
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <div class="rounded-2xl bg-surface-container-lowest p-space-md shadow-sm">
+    <div class="relative grid grid-cols-1 gap-space-md md:grid-cols-3">
+      <button
+        type="button"
+        class="flex items-center gap-space-sm rounded-xl p-space-xs text-left transition-colors hover:bg-surface-container-low"
+        (click)="goToCart()"
+      >
+        <div
+          class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-display text-headline-sm font-bold text-on-primary shadow-sm"
+        >
+          <span class="material-symbols-outlined text-[20px]">done</span>
+        </div>
+        <div class="flex min-w-0 flex-col">
+          <span class="text-label-sm font-bold tracking-wider text-primary uppercase">Step 1</span>
+          <span class="truncate font-display text-headline-sm font-semibold text-on-surface"
+            >Review Cart ({{ numOfCartItems() }})</span
+          >
+        </div>
+      </button>
+      <div class="flex items-center gap-space-sm rounded-xl bg-surface-container-low p-space-xs">
+        <div
+          class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-container font-display text-headline-sm font-bold text-on-primary shadow-sm"
+        >
+          2
+        </div>
+        <div class="flex min-w-0 flex-col">
+          <span class="text-label-sm font-bold tracking-wider text-primary uppercase"
+            >Step 2 • In Progress</span
+          >
+          <span class="truncate font-display text-headline-sm font-semibold text-on-surface"
+            >Shipping & Delivery</span
+          >
+        </div>
+      </div>
+      <div class="flex items-center gap-space-sm rounded-xl p-space-xs opacity-75">
+        <div
+          class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-container font-display text-headline-sm font-bold text-on-surface-variant"
+        >
+          3
+        </div>
+        <div class="flex min-w-0 flex-col">
+          <span class="text-label-sm font-medium tracking-wider text-outline uppercase">Step 3</span>
+          <span class="truncate font-display text-headline-sm font-semibold text-on-surface-variant"
+            >Payment & Review</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (cartError() || orderError() || (addressError() && addressStatusScope() === 'address')) {
+    <div
+      class="flex items-start justify-between gap-space-sm rounded-xl bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"
+      role="alert"
+    >
+      <span>{{ orderError() || cartError() || addressError() }}</span>
+      <button
+        type="button"
+        class="shrink-0"
+        aria-label="Dismiss error"
+        (click)="dismissOrderStatus(); dismissCartStatus()"
+      >
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  }
+
+  @if (cartMessage()) {
+    <div
+      class="flex items-start justify-between gap-space-sm rounded-xl bg-secondary-container/40 px-space-md py-space-sm text-body-sm text-on-secondary-container"
+      role="status"
+    >
+      <span>{{ cartMessage() }}</span>
+      <button type="button" aria-label="Dismiss message" (click)="dismissCartStatus()">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  }
+
+  @if (cartLoading() && isEmpty()) {
+    <div class="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
+      <div class="h-96 animate-pulse rounded-2xl bg-surface-container-low lg:col-span-8"></div>
+      <div class="h-80 animate-pulse rounded-2xl bg-surface-container-low lg:col-span-4"></div>
+    </div>
+  } @else if (isEmpty()) {
+    <div
+      class="flex flex-col items-center gap-space-md rounded-2xl bg-surface-container-lowest p-space-xl text-center shadow-sm"
+    >
+      <span class="material-symbols-outlined text-[64px] text-primary">shopping_bag</span>
+      <h1 class="font-display text-headline-md text-on-surface">Your cart is empty</h1>
+      <p class="max-w-md text-body-md text-on-surface-variant">
+        Add products to your bag before starting checkout.
+      </p>
+      <a
+        routerLink="/products"
+        class="flex h-11 items-center gap-space-xs rounded-lg bg-primary px-space-xl text-label-lg text-on-primary"
+      >
+        <span class="material-symbols-outlined text-[20px]">explore</span>
+        Browse Products
+      </a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 items-start gap-space-lg lg:grid-cols-12">
+      <div class="flex flex-col gap-space-lg lg:col-span-8">
+        <!-- Delivery address -->
+        <section class="rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+          <div class="mb-space-md flex items-center justify-between pb-space-md">
+            <div class="flex items-center gap-space-sm">
+              <div
+                class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-container font-bold text-on-primary"
+              >
+                1
+              </div>
+              <h1 class="font-display text-headline-md font-bold text-on-surface">
+                Delivery Address
+              </h1>
+            </div>
+            <span class="flex items-center gap-1 text-label-sm font-semibold text-secondary">
+              <span class="material-symbols-outlined text-[16px]">lock</span>
+              Verified Safe Delivery
+            </span>
+          </div>
+
+          @if (addressesLoading() && !addresses().length) {
+            <p class="text-body-md text-on-surface-variant">Loading saved addresses…</p>
+          } @else if (!addresses().length) {
+            <div
+              class="mb-space-md rounded-xl bg-surface-container-low p-space-md text-body-sm text-on-surface-variant"
+            >
+              No saved addresses yet. Add one below to continue checkout.
+            </div>
+          } @else {
+            <div class="mb-space-md grid grid-cols-1 gap-space-md md:grid-cols-2">
+              @for (address of addresses(); track address._id; let first = $first) {
+                <label
+                  class="relative flex cursor-pointer flex-col justify-between rounded-xl p-space-md transition-all"
+                  [class.bg-surface-container-low]="selectedAddressId() === address._id"
+                  [class.shadow-md]="selectedAddressId() === address._id"
+                  [class.bg-surface-container-lowest]="selectedAddressId() !== address._id"
+                  [class.shadow-sm]="selectedAddressId() !== address._id"
+                  [class.hover:bg-surface-container-low]="selectedAddressId() !== address._id"
+                >
+                  <div class="mb-space-sm flex items-start justify-between">
+                    <div class="flex items-center gap-space-xs">
+                      <input
+                        type="radio"
+                        class="h-4 w-4 accent-primary"
+                        name="delivery_address"
+                        [value]="address._id"
+                        [checked]="selectedAddressId() === address._id"
+                        (change)="selectAddress(address)"
+                      />
+                      <span
+                        class="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide"
+                        [class.bg-primary]="first"
+                        [class.text-on-primary]="first"
+                        [class.bg-surface-container]="!first"
+                        [class.text-on-surface-variant]="!first"
+                      >
+                        {{ first ? 'DEFAULT' : 'SAVED' }} • {{ address.name }}
+                      </span>
+                    </div>
+                    <a
+                      routerLink="/profile"
+                      fragment="addresses"
+                      class="text-on-surface-variant transition-colors hover:text-primary"
+                      aria-label="Edit addresses"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <span class="material-symbols-outlined text-[18px]">edit</span>
+                    </a>
+                  </div>
+                  <div class="mb-space-sm space-y-1">
+                    <p class="text-label-md font-bold text-on-surface">{{ address.name }}</p>
+                    <p class="text-body-sm font-medium text-on-surface-variant">
+                      {{ address.phone }}
+                    </p>
+                    <p class="text-body-sm leading-relaxed text-on-surface-variant">
+                      {{ address.details }}, {{ address.city }}
+                    </p>
+                  </div>
+                </label>
+              }
+            </div>
+          }
+
+          <div class="flex flex-col gap-space-sm">
+            <button
+              type="button"
+              class="flex w-full items-center justify-center gap-space-xs rounded-xl bg-surface-container-low px-space-md py-space-sm text-label-md font-semibold text-primary transition-colors hover:bg-surface-container"
+              (click)="toggleAddressForm()"
+            >
+              <span class="material-symbols-outlined text-[20px]">add_location_alt</span>
+              {{ showAddressForm() ? 'Hide Address Form' : 'Add New Delivery Destination' }}
+            </button>
+
+            @if (showAddressForm()) {
+              <div class="mt-space-xs rounded-xl bg-surface-container-low p-space-lg">
+                <h4 class="mb-space-md font-display text-headline-sm font-bold text-on-surface">
+                  Add New Address Details
+                </h4>
+                <div class="mb-space-md grid grid-cols-1 gap-space-md md:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-label-md text-on-surface-variant"
+                      >Label / Name</label
+                    >
+                    <input
+                      class="h-11 w-full rounded-lg bg-surface-container-lowest px-space-md text-body-sm text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                      type="text"
+                      placeholder="Home, Work…"
+                      [ngModel]="newAddress().name"
+                      (ngModelChange)="updateNewAddress('name', $event)"
+                    />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-label-md text-on-surface-variant"
+                      >Mobile Phone</label
+                    >
+                    <input
+                      class="h-11 w-full rounded-lg bg-surface-container-lowest px-space-md text-body-sm text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                      type="tel"
+                      placeholder="010…"
+                      [ngModel]="newAddress().phone"
+                      (ngModelChange)="updateNewAddress('phone', $event)"
+                    />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-label-md text-on-surface-variant">City</label>
+                    <input
+                      class="h-11 w-full rounded-lg bg-surface-container-lowest px-space-md text-body-sm text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                      type="text"
+                      placeholder="Cairo, Giza…"
+                      [ngModel]="newAddress().city"
+                      (ngModelChange)="updateNewAddress('city', $event)"
+                    />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-label-md text-on-surface-variant"
+                      >Street / Details</label
+                    >
+                    <input
+                      class="h-11 w-full rounded-lg bg-surface-container-lowest px-space-md text-body-sm text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                      type="text"
+                      placeholder="Building, street, apartment"
+                      [ngModel]="newAddress().details"
+                      (ngModelChange)="updateNewAddress('details', $event)"
+                    />
+                  </div>
+                </div>
+                <div class="flex justify-end gap-space-sm">
+                  <button
+                    type="button"
+                    class="rounded-lg bg-surface-container px-space-md py-2 text-label-md text-on-surface"
+                    (click)="toggleAddressForm()"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-lg bg-primary px-space-md py-2 text-label-md font-semibold text-on-primary disabled:opacity-50"
+                    [disabled]="addressPending() === 'address'"
+                    (click)="saveAddress()"
+                  >
+                    {{ addressPending() === 'address' ? 'Saving…' : 'Save Address' }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Payment -->
+        <section class="rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+          <div class="mb-space-md flex items-center justify-between pb-space-md">
+            <div class="flex items-center gap-space-sm">
+              <div
+                class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-container font-bold text-on-primary"
+              >
+                2
+              </div>
+              <h2 class="font-display text-headline-md font-bold text-on-surface">Payment Method</h2>
+            </div>
+            <div class="flex items-center gap-1 text-label-sm text-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px] text-secondary"
+                >enhanced_encryption</span
+              >
+              <span>PCI-DSS Level 1 Secure</span>
+            </div>
+          </div>
+
+          <div class="space-y-space-md">
+            <label
+              class="flex cursor-pointer items-center justify-between rounded-xl bg-surface-container-low p-space-md transition-all"
+              [class.shadow-md]="paymentMethod() === 'cash'"
+              [class.ring-2]="paymentMethod() === 'cash'"
+              [class.ring-primary/30]="paymentMethod() === 'cash'"
+            >
+              <div class="flex items-center gap-space-sm">
+                <input
+                  type="radio"
+                  class="h-4 w-4 accent-primary"
+                  name="payment_method"
+                  value="cash"
+                  [checked]="paymentMethod() === 'cash'"
+                  (change)="setPaymentMethod('cash')"
+                />
+                <div class="flex flex-col">
+                  <span
+                    class="flex items-center gap-1.5 font-display text-headline-sm font-semibold text-on-surface"
+                  >
+                    <span class="material-symbols-outlined text-[20px] text-secondary">payments</span>
+                    Cash on Delivery
+                  </span>
+                  <span class="text-body-sm text-on-surface-variant"
+                    >Pay with cash when your package arrives.</span
+                  >
+                </div>
+              </div>
+            </label>
+
+            <label
+              class="flex cursor-pointer items-center justify-between rounded-xl bg-surface-container-low p-space-md transition-all"
+              [class.shadow-md]="paymentMethod() === 'card'"
+              [class.ring-2]="paymentMethod() === 'card'"
+              [class.ring-primary/30]="paymentMethod() === 'card'"
+            >
+              <div class="flex items-center gap-space-sm">
+                <input
+                  type="radio"
+                  class="h-4 w-4 accent-primary"
+                  name="payment_method"
+                  value="card"
+                  [checked]="paymentMethod() === 'card'"
+                  (change)="setPaymentMethod('card')"
+                />
+                <div class="flex flex-col">
+                  <span
+                    class="flex items-center gap-1.5 font-display text-headline-sm font-semibold text-on-surface"
+                  >
+                    <span class="material-symbols-outlined text-[20px] text-primary">credit_card</span>
+                    Credit / Debit Card
+                  </span>
+                  <span class="text-body-sm text-on-surface-variant"
+                    >Secure Stripe checkout — Visa, Mastercard, Meeza.</span
+                  >
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span
+                  class="rounded bg-surface-container-lowest px-2 py-0.5 text-[11px] font-bold text-on-surface shadow-sm"
+                  >VISA</span
+                >
+                <span
+                  class="rounded bg-surface-container-lowest px-2 py-0.5 text-[11px] font-bold text-on-surface shadow-sm"
+                  >Mastercard</span
+                >
+              </div>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- Summary -->
+      <aside class="sticky top-40 flex flex-col gap-space-md lg:col-span-4">
+        <div class="rounded-2xl bg-surface-container-lowest p-space-lg shadow-md">
+          <div class="mb-space-md flex items-center justify-between pb-space-md">
+            <h2 class="font-display text-headline-md font-bold text-on-surface">Order Summary</h2>
+            <a routerLink="/cart" class="text-label-sm font-semibold text-primary hover:underline"
+              >Edit bag</a
+            >
+          </div>
+
+          <div class="mb-space-md max-h-48 space-y-space-sm overflow-y-auto">
+            @for (item of items(); track item._id) {
+              <div class="flex items-center gap-space-sm text-body-sm">
+                <img
+                  class="h-12 w-12 rounded-lg bg-surface-container-low object-contain mix-blend-multiply"
+                  [src]="item.product.imageCover"
+                  [alt]="item.product.title"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-semibold text-on-surface">{{ item.product.title }}</p>
+                  <p class="text-on-surface-variant">× {{ item.count }}</p>
+                </div>
+                <span class="shrink-0 font-semibold text-on-surface"
+                  >{{ item.price * item.count | number }} EGP</span
+                >
+              </div>
+            }
+          </div>
+
+          <div class="space-y-space-sm border-t border-outline-variant/20 py-space-md text-body-md">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span
+                >Items ({{ numOfCartItems() }}
+                {{ numOfCartItems() === 1 ? 'unit' : 'units' }})</span
+              >
+              <span class="font-semibold text-on-surface"
+                >{{ totalCartPrice() | number }} EGP</span
+              >
+            </div>
+          </div>
+
+          <div class="mb-space-sm">
+            <label class="mb-1 block text-label-md text-on-surface-variant">Postal code</label>
+            <input
+              class="h-10 w-full rounded-lg bg-surface-container-low px-space-md text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
+              type="text"
+              inputmode="numeric"
+              placeholder="e.g. 12345"
+              [ngModel]="postalCode()"
+              (ngModelChange)="postalCode.set($event)"
+            />
+          </div>
+
+          <div class="mb-space-md flex items-center gap-space-xs">
+            <div class="relative flex-1">
+              <span
+                class="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-[18px] text-outline"
+                >sell</span
+              >
+              <input
+                class="h-10 w-full rounded-lg bg-surface-container-low pr-space-sm pl-9 text-body-sm font-semibold text-on-surface uppercase focus:outline-none"
+                type="text"
+                placeholder="Coupon code"
+                [ngModel]="couponCode()"
+                (ngModelChange)="couponCode.set($event)"
+              />
+            </div>
+            <button
+              type="button"
+              class="h-10 rounded-lg bg-surface-container px-space-md text-label-md font-semibold text-on-surface transition-colors hover:bg-surface-container-high disabled:opacity-50"
+              [disabled]="cartMutating() || !couponCode().trim()"
+              (click)="applyCoupon()"
+            >
+              Apply
+            </button>
+          </div>
+
+          <div class="mb-space-lg pt-space-md">
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span class="font-display text-headline-sm font-bold text-on-surface"
+                  >Total Amount</span
+                >
+                <span class="block text-label-sm text-on-surface-variant"
+                  >Taxes included where applicable</span
+                >
+              </div>
+              <span class="font-display text-headline-lg font-bold text-primary"
+                >{{ totalCartPrice() | number }} EGP</span
+              >
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="flex h-12 w-full items-center justify-center gap-space-sm rounded-xl bg-primary text-label-lg font-bold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant active:scale-[0.99] disabled:opacity-50"
+            [disabled]="!canPlaceOrder()"
+            (click)="placeOrder()"
+          >
+            @if (orderLoading()) {
+              <span>Processing…</span>
+            } @else if (paymentMethod() === 'card') {
+              <span class="material-symbols-outlined text-[20px]">lock</span>
+              <span>Pay with Card • {{ totalCartPrice() | number }} EGP</span>
+            } @else {
+              <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+              <span>Confirm Cash Order • {{ totalCartPrice() | number }} EGP</span>
+            }
+          </button>
+
+          @if (!selectedAddress()) {
+            <p class="mt-space-sm text-center text-label-sm text-error">
+              Select or add a delivery address to continue.
+            </p>
+          }
+
+          <div class="mt-space-md space-y-space-xs pt-space-md text-on-surface-variant">
+            <div class="flex items-center gap-space-sm text-body-sm">
+              <span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
+              <span>100% Genuine and authentic merchandise</span>
+            </div>
+            <div class="flex items-center gap-space-sm text-body-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary">cached</span>
+              <span>14-Day Free returns & doorstep pickup guarantee</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

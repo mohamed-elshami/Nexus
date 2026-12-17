@@ -385,14 +385,13 @@
           <button
             type="button"
             class="flex h-12 w-full items-center justify-center gap-space-sm rounded-xl bg-primary text-label-lg font-bold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant active:scale-[0.99]"
-            disabled
-            title="Checkout coming next"
+            (click)="goToCheckout()"
           >
             <span class="material-symbols-outlined text-[20px]">lock</span>
             <span>Checkout • {{ totalCartPrice() | number }} EGP</span>
           </button>
           <p class="mt-space-sm text-center text-label-sm text-on-surface-variant">
-            Shipping & payment step coming next.
+            Choose delivery address and payment on the next step.
           </p>
 
           <div class="mt-space-md space-y-space-xs pt-space-md text-on-surface-variant">
