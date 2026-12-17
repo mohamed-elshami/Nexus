@@ -204,21 +204,23 @@
               }
               <a
                 routerLink="/profile"
+                fragment="profile"
                 class="flex items-center gap-space-sm px-space-md py-space-xs text-label-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
                 role="menuitem"
                 (click)="closeUserMenu()"
               >
                 <span class="material-symbols-outlined text-[18px]">person</span>
-                Profile
+                Profile &amp; Security
               </a>
               <a
-                routerLink="/address"
+                routerLink="/profile"
+                fragment="addresses"
                 class="flex items-center gap-space-sm px-space-md py-space-xs text-label-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
                 role="menuitem"
                 (click)="closeUserMenu()"
               >
                 <span class="material-symbols-outlined text-[18px]">home_pin</span>
-                Address
+                My Addresses
               </a>
               <a
                 routerLink="/orders"
@@ -351,19 +353,21 @@
           }
           <a
             routerLink="/profile"
+            fragment="profile"
             class="mb-space-xs flex items-center gap-space-sm rounded-lg px-space-md py-space-sm text-label-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
             (click)="closeMenu()"
           >
             <span class="material-symbols-outlined text-[20px]">person</span>
-            Profile
+            Profile &amp; Security
           </a>
           <a
-            routerLink="/address"
+            routerLink="/profile"
+            fragment="addresses"
             class="mb-space-xs flex items-center gap-space-sm rounded-lg px-space-md py-space-sm text-label-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
             (click)="closeMenu()"
           >
             <span class="material-symbols-outlined text-[20px]">home_pin</span>
-            Address
+            My Addresses
           </a>
           <a
             routerLink="/orders"
