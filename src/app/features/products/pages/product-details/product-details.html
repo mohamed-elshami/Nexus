@@ -325,11 +325,15 @@
               <button
                 type="button"
                 class="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary text-label-lg font-bold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant active:scale-[0.98] disabled:opacity-50"
-                [disabled]="item.quantity <= 0"
+                [disabled]="item.quantity <= 0 || (cartMutating() && cartPendingProductId() === item._id)"
                 (click)="onAddToCart()"
               >
                 <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
-                Add to Cart ({{ lineTotal() | number }} EGP)
+                @if (cartMutating() && cartPendingProductId() === item._id) {
+                  Adding…
+                } @else {
+                  Add to Cart ({{ lineTotal() | number }} EGP)
+                }
               </button>
 
               <button
@@ -358,13 +362,13 @@
             </button>
           </div>
 
-          @if (cartAlertVisible()) {
+          @if (cartAlertVisible() && cartMessage()) {
             <div
               class="flex items-center justify-between rounded-xl bg-primary p-space-sm text-on-primary"
             >
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-[20px]">check_circle</span>
-                <span class="text-label-md">Added {{ item.title }} to cart!</span>
+                <span class="text-label-md">{{ cartMessage() }}</span>
               </div>
               <a routerLink="/cart" class="text-label-sm font-bold underline">View Cart</a>
             </div>
@@ -755,11 +759,11 @@
 
         <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
           @for (related of relatedProducts(); track related._id) {
-            <a
-              [routerLink]="['/products', related._id]"
+            <div
               class="group flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-sm shadow-sm transition-all hover:shadow-md"
             >
-              <div
+              <a
+                [routerLink]="['/products', related._id]"
                 class="relative mb-space-sm aspect-square overflow-hidden rounded-xl bg-surface-container-low isolate"
               >
                 <img
@@ -774,28 +778,34 @@
                     {{ related.brand.name }}
                   </span>
                 }
-              </div>
+              </a>
               <div class="flex flex-col gap-1 px-1">
                 <span class="text-label-sm text-on-surface-variant">{{
                   related.category?.name
                 }}</span>
-                <h4
-                  class="truncate font-display text-headline-sm font-semibold text-on-surface transition-colors group-hover:text-primary"
-                >
-                  {{ related.title }}
-                </h4>
+                <a [routerLink]="['/products', related._id]">
+                  <h4
+                    class="truncate font-display text-headline-sm font-semibold text-on-surface transition-colors group-hover:text-primary"
+                  >
+                    {{ related.title }}
+                  </h4>
+                </a>
                 <div class="mt-space-xs flex items-center justify-between">
                   <span class="text-label-lg font-bold text-primary"
                     >{{ related.price | number }} EGP</span
                   >
-                  <span
-                    class="rounded-lg bg-surface-container-low p-2 text-on-surface transition-colors group-hover:bg-primary group-hover:text-on-primary"
+                  <button
+                    type="button"
+                    class="rounded-lg bg-surface-container-low p-2 text-on-surface transition-colors hover:bg-primary hover:text-on-primary disabled:opacity-50"
+                    aria-label="Add to cart"
+                    [disabled]="cartMutating() && cartPendingProductId() === related._id"
+                    (click)="addRelatedToCart(related._id, $event)"
                   >
                     <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-                  </span>
+                  </button>
                 </div>
               </div>
-            </a>
+            </div>
           }
         </div>
       </div>

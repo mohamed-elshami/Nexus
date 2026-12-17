@@ -152,14 +152,18 @@
               class="material-symbols-outlined flex items-center justify-center text-[22px] leading-none text-primary"
               >shopping_bag</span
             >
-            <span
-              class="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-on-primary"
-              >0</span
-            >
+            @if (cartItemCount() > 0) {
+              <span
+                class="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[10px] font-bold text-on-primary"
+                >{{ cartItemCount() }}</span
+              >
+            }
           </div>
           <div class="hidden flex-col text-left sm:flex">
             <span class="text-[11px] leading-none text-on-surface-variant">Cart Total</span>
-            <span class="text-label-md leading-tight font-semibold text-on-surface">$0.00</span>
+            <span class="text-label-md leading-tight font-semibold text-on-surface"
+              >{{ cartTotal() | number }} EGP</span
+            >
           </div>
         </a>
 
@@ -204,21 +208,23 @@
               }
               <a
                 routerLink="/profile"
+                fragment="profile"
                 class="flex items-center gap-space-sm px-space-md py-space-xs text-label-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
                 role="menuitem"
                 (click)="closeUserMenu()"
               >
                 <span class="material-symbols-outlined text-[18px]">person</span>
-                Profile
+                Profile &amp; Security
               </a>
               <a
-                routerLink="/address"
+                routerLink="/profile"
+                fragment="addresses"
                 class="flex items-center gap-space-sm px-space-md py-space-xs text-label-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
                 role="menuitem"
                 (click)="closeUserMenu()"
               >
                 <span class="material-symbols-outlined text-[18px]">home_pin</span>
-                Address
+                My Addresses
               </a>
               <a
                 routerLink="/orders"
@@ -351,19 +357,21 @@
           }
           <a
             routerLink="/profile"
+            fragment="profile"
             class="mb-space-xs flex items-center gap-space-sm rounded-lg px-space-md py-space-sm text-label-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
             (click)="closeMenu()"
           >
             <span class="material-symbols-outlined text-[20px]">person</span>
-            Profile
+            Profile &amp; Security
           </a>
           <a
-            routerLink="/address"
+            routerLink="/profile"
+            fragment="addresses"
             class="mb-space-xs flex items-center gap-space-sm rounded-lg px-space-md py-space-sm text-label-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
             (click)="closeMenu()"
           >
             <span class="material-symbols-outlined text-[20px]">home_pin</span>
-            Address
+            My Addresses
           </a>
           <a
             routerLink="/orders"

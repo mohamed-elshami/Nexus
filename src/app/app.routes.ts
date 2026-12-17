@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { PageMetaData } from './core/seo/page-meta';
+import { authGuard } from './features/auth/guards/auth.guard';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { WebsiteLayout } from './layouts/website-layout/website-layout';
 
@@ -68,6 +69,73 @@ export const routes: Routes = [
           import('./features/products/pages/product-details/product-details').then(
             (m) => m.ProductDetails,
           ),
+      },
+      {
+        path: 'cart',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Shopping Bag',
+            description:
+              'Review items in your Nexus cart, update quantities, and prepare for secure checkout.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () => import('./features/cart/pages/cart/cart').then((m) => m.Cart),
+      },
+      {
+        path: 'checkout',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Secure Checkout',
+            description:
+              'Choose a delivery address and payment method to complete your Nexus order.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/orders/pages/checkout/checkout').then((m) => m.Checkout),
+      },
+      {
+        path: 'checkout/success',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Order Confirmed',
+            description: 'Your Nexus order was placed successfully.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/orders/pages/checkout-success/checkout-success').then(
+            (m) => m.CheckoutSuccess,
+          ),
+      },
+      // Route Misr Stripe success_url is `{origin}/allorders`
+      {
+        path: 'allorders',
+        redirectTo: 'checkout/success',
+        pathMatch: 'full',
+      },
+      {
+        path: 'profile',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Profile & Addresses',
+            description:
+              'Update your Nexus profile details, change your password, and manage saved delivery addresses.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/user/pages/profile/profile').then((m) => m.Profile),
+      },
+      {
+        path: 'address',
+        redirectTo: 'profile',
+        pathMatch: 'full',
       },
     ],
   },

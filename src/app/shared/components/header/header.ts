@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
+import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -13,18 +13,20 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../../features/auth/services/auth.service';
+import { CartService } from '../../../features/cart/services/cart.service';
 import { CategoryService } from '../../../features/categories/services/category.service';
 import { UserService } from '../../../features/user/services/user.service';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, DecimalPipe],
   templateUrl: './header.html',
 })
 export class Header implements OnInit {
   private readonly categoryService = inject(CategoryService);
   private readonly authService = inject(AuthService);
   private readonly userService = inject(UserService);
+  private readonly cartService = inject(CartService);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
@@ -32,6 +34,8 @@ export class Header implements OnInit {
   readonly categories = this.categoryService.categories;
   readonly user = this.userService.user;
   readonly isAuthenticated = this.authService.isAuthenticated;
+  readonly cartItemCount = this.cartService.numOfCartItems;
+  readonly cartTotal = this.cartService.totalCartPrice;
   readonly menuOpen = signal(false);
   readonly categoryMenuOpen = signal(false);
   readonly userMenuOpen = signal(false);
