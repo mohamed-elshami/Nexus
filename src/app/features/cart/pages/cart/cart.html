@@ -1,0 +1,415 @@
+<section class="container-nexus flex flex-col gap-space-lg py-space-lg">
+  <div class="flex flex-col gap-space-md md:flex-row md:items-center md:justify-between">
+    <app-breadcrumbs [items]="breadcrumbItems" />
+    <div
+      class="inline-flex items-center gap-space-xs self-start rounded-full bg-surface-container-high px-space-sm py-1 text-label-sm text-on-surface-variant shadow-sm"
+    >
+      <span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+      <span>End-to-End 256-Bit SSL Encrypted Session</span>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div
+      class="flex items-start justify-between gap-space-sm rounded-xl bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"
+      role="alert"
+    >
+      <span>{{ error() }}</span>
+      <button
+        type="button"
+        class="shrink-0 text-on-error-container/80 hover:text-on-error-container"
+        aria-label="Dismiss error"
+        (click)="dismissStatus()"
+      >
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  }
+
+  @if (message()) {
+    <div
+      class="flex items-start justify-between gap-space-sm rounded-xl bg-secondary-container/40 px-space-md py-space-sm text-body-sm text-on-secondary-container"
+      role="status"
+    >
+      <span class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+        {{ message() }}
+      </span>
+      <button
+        type="button"
+        class="shrink-0 opacity-70 hover:opacity-100"
+        aria-label="Dismiss message"
+        (click)="dismissStatus()"
+      >
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  }
+
+  @if (loading() && isEmpty()) {
+    <div class="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
+      <div class="flex flex-col gap-space-md lg:col-span-8">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="h-36 animate-pulse rounded-xl bg-surface-container-low"></div>
+        }
+      </div>
+      <div class="h-80 animate-pulse rounded-2xl bg-surface-container-low lg:col-span-4"></div>
+    </div>
+  } @else if (isEmpty()) {
+    <!-- Empty cart -->
+    <div
+      class="relative flex flex-col items-center overflow-hidden rounded-2xl bg-surface-container-lowest p-space-lg text-center shadow-sm sm:p-space-xl"
+    >
+      <div
+        class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-gradient-to-br from-primary-fixed/30 to-secondary-fixed/20 blur-3xl"
+      ></div>
+      <div
+        class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-gradient-to-tr from-surface-container/60 to-primary-fixed/20 blur-2xl"
+      ></div>
+
+      <div class="relative mb-space-lg flex items-center justify-center">
+        <div
+          class="relative flex h-32 w-32 items-center justify-center rounded-full bg-surface-container-low sm:h-36 sm:w-36"
+        >
+          <div
+            class="absolute inset-0 animate-pulse rounded-full bg-gradient-to-tr from-primary/10 via-transparent to-secondary/15"
+          ></div>
+          <span class="material-symbols-outlined text-[72px] text-primary">shopping_bag</span>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex max-w-xl flex-col items-center gap-space-xs">
+        <span
+          class="rounded-full bg-secondary-fixed/30 px-space-sm py-0.5 text-label-sm font-bold tracking-wider text-secondary uppercase"
+          >Your Bag is Waiting</span
+        >
+        <h1 class="mt-space-xs font-display text-headline-lg tracking-tight text-on-surface">
+          Your Nexus Cart is Empty
+        </h1>
+        <p class="mt-space-xs max-w-lg text-body-md leading-relaxed text-on-surface-variant">
+          Looks like you haven't added anything to your cart yet. Explore our curated collections
+          and discover flash deals across electronics, fashion, and everyday essentials.
+        </p>
+      </div>
+
+      <div
+        class="relative z-10 mt-space-lg flex w-full flex-col items-center gap-space-sm sm:w-auto sm:flex-row sm:gap-space-md"
+      >
+        <a
+          routerLink="/products"
+          class="flex h-11 w-full items-center justify-center gap-space-xs rounded-lg bg-primary px-space-xl text-label-lg text-on-primary shadow-sm transition-all hover:bg-on-primary-fixed-variant active:scale-[0.98] sm:w-auto"
+        >
+          <span class="material-symbols-outlined text-[20px]">explore</span>
+          <span>Start Shopping</span>
+        </a>
+        <a
+          routerLink="/categories"
+          class="flex h-11 w-full items-center justify-center gap-space-xs rounded-lg bg-surface-container px-space-lg text-label-lg text-on-surface transition-colors hover:bg-surface-container-high sm:w-auto"
+        >
+          <span class="material-symbols-outlined text-[20px] text-secondary">grid_view</span>
+          <span>Browse Categories</span>
+        </a>
+      </div>
+
+      <div
+        class="mt-space-xl flex w-full max-w-2xl flex-wrap items-center justify-around gap-space-sm rounded-xl bg-surface-container-low/70 p-space-sm text-label-sm text-on-surface-variant sm:p-space-md"
+      >
+        <div class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[18px] text-primary">lock</span>
+          <span>100% Secure Checkout</span>
+        </div>
+        <div class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[18px] text-secondary">published_with_changes</span>
+          <span>Hassle-free Returns</span>
+        </div>
+        <div class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[18px] text-primary">verified_user</span>
+          <span>Nexus Protection Guarantee</span>
+        </div>
+      </div>
+    </div>
+
+    @if (recommendations().length || recommendationsLoading()) {
+      <div class="flex flex-col gap-space-lg">
+        <div class="flex flex-col items-start justify-between gap-space-xs sm:flex-row sm:items-end">
+          <div>
+            <div
+              class="mb-1 flex items-center gap-space-xs text-label-sm font-bold tracking-wider text-primary uppercase"
+            >
+              <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+              <span>Curated Suggestions</span>
+            </div>
+            <h2 class="font-display text-headline-md tracking-tight text-on-surface">
+              Recommended for you
+            </h2>
+            <p class="text-body-sm text-on-surface-variant">
+              Top-selling items from the Nexus catalog.
+            </p>
+          </div>
+          <a
+            routerLink="/products"
+            class="group flex items-center gap-1 text-label-md font-semibold text-primary hover:text-on-primary-fixed-variant"
+          >
+            <span>View all products</span>
+            <span
+              class="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5"
+              >arrow_forward</span
+            >
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4 lg:gap-space-lg">
+          @if (recommendationsLoading()) {
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="h-80 animate-pulse rounded-xl bg-surface-container-low"></div>
+            }
+          } @else {
+            @for (item of recommendations(); track item._id) {
+              <article
+                class="group flex flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm transition-all duration-200 hover:shadow-md"
+              >
+                <a
+                  [routerLink]="['/products', item._id]"
+                  class="relative aspect-square w-full overflow-hidden bg-surface-container-low isolate"
+                >
+                  <img
+                    class="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                    [src]="item.imageCover"
+                    [alt]="item.title"
+                  />
+                </a>
+                <div class="flex flex-1 flex-col justify-between p-space-md">
+                  <div>
+                    @if (item.brand?.name || item.category?.name) {
+                      <p class="mb-1 text-label-sm text-on-surface-variant">
+                        {{ item.brand?.name || item.category?.name }}
+                      </p>
+                    }
+                    <a [routerLink]="['/products', item._id]">
+                      <h3
+                        class="line-clamp-1 font-display text-headline-sm font-semibold text-on-surface transition-colors group-hover:text-primary"
+                      >
+                        {{ item.title }}
+                      </h3>
+                    </a>
+                  </div>
+                  <div
+                    class="mt-space-md flex items-center justify-between bg-surface-container-lowest pt-space-sm"
+                  >
+                    <div class="font-display text-headline-sm font-bold tracking-tight text-on-surface">
+                      {{ item.price | number }}
+                      <span class="text-label-sm font-normal text-on-surface-variant">EGP</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="flex h-9 items-center gap-1 rounded-lg bg-primary px-space-sm text-label-md text-on-primary transition-all hover:bg-on-primary-fixed-variant active:scale-95 disabled:opacity-50"
+                      [disabled]="mutating() && pendingProductId() === item._id"
+                      (click)="addRecommended(item)"
+                    >
+                      <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+                      <span class="hidden xl:inline">Add</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            }
+          }
+        </div>
+      </div>
+    }
+  } @else {
+    <!-- Filled cart -->
+    <div class="grid grid-cols-1 items-start gap-space-lg lg:grid-cols-12">
+      <div class="flex flex-col gap-space-lg lg:col-span-8">
+        <section class="rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+          <div
+            class="mb-space-md flex items-center justify-between rounded-lg bg-gradient-to-r from-transparent via-surface-container-low to-transparent p-2 pb-space-md"
+          >
+            <div class="flex items-center gap-space-sm">
+              <span class="material-symbols-outlined text-[24px] text-primary">shopping_bag</span>
+              <h1 class="font-display text-headline-md font-bold text-on-surface">Shopping Cart</h1>
+              <span
+                class="rounded-full bg-surface-container px-space-xs py-0.5 text-label-md font-semibold text-primary"
+              >
+                {{ numOfCartItems() }} {{ numOfCartItems() === 1 ? 'Item' : 'Items' }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="flex items-center gap-1 text-label-md text-outline transition-colors hover:text-error disabled:opacity-50"
+              [disabled]="mutating()"
+              (click)="clearBag()"
+            >
+              <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+              Clear Bag
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-space-md">
+            @for (item of items(); track item._id) {
+              <div
+                class="flex flex-col items-start gap-space-md rounded-xl bg-surface-container-low p-space-md transition-all hover:shadow-sm sm:flex-row sm:items-center"
+              >
+                <a
+                  [routerLink]="['/products', productId(item)]"
+                  class="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-container-highest isolate sm:h-28 sm:w-28"
+                >
+                  <img
+                    class="h-full w-full object-contain mix-blend-multiply"
+                    [src]="item.product.imageCover"
+                    [alt]="item.product.title"
+                  />
+                </a>
+
+                <div class="min-w-0 flex-1">
+                  <div class="mb-1 flex flex-wrap items-center gap-space-xs">
+                    <span
+                      class="rounded-full bg-secondary-container px-2 py-0.5 text-label-sm font-semibold text-on-secondary-container"
+                      >In Stock</span
+                    >
+                    @if (item.product.brand?.name) {
+                      <span class="text-label-sm text-outline"
+                        >• {{ item.product.brand.name }}</span
+                      >
+                    }
+                  </div>
+                  <a [routerLink]="['/products', productId(item)]">
+                    <h2
+                      class="truncate font-display text-headline-sm font-semibold text-on-surface hover:text-primary"
+                    >
+                      {{ item.product.title }}
+                    </h2>
+                  </a>
+                  @if (item.product.category?.name) {
+                    <p class="mb-space-xs text-body-sm text-on-surface-variant">
+                      {{ item.product.category.name }}
+                    </p>
+                  }
+                  <div class="flex items-baseline gap-space-xs">
+                    <span class="font-display text-headline-sm font-bold text-primary"
+                      >{{ item.price | number }} EGP</span
+                    >
+                    @if (item.count > 1) {
+                      <span class="text-body-sm text-on-surface-variant"
+                        >× {{ item.count }} = {{ lineTotal(item) | number }} EGP</span
+                      >
+                    }
+                  </div>
+                </div>
+
+                <div
+                  class="flex w-full shrink-0 items-center justify-between gap-space-sm sm:w-auto sm:flex-col"
+                >
+                  <div
+                    class="flex items-center rounded-lg bg-surface-container-lowest p-1 shadow-sm"
+                  >
+                    <button
+                      type="button"
+                      class="flex h-7 w-7 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-40"
+                      aria-label="Decrease quantity"
+                      [disabled]="mutating() && pendingProductId() === productId(item)"
+                      (click)="decrease(item)"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">remove</span>
+                    </button>
+                    <span class="w-8 text-center text-label-md font-semibold">{{ item.count }}</span>
+                    <button
+                      type="button"
+                      class="flex h-7 w-7 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-40"
+                      aria-label="Increase quantity"
+                      [disabled]="mutating() && pendingProductId() === productId(item)"
+                      (click)="increase(item)"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">add</span>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    class="p-1 text-on-surface-variant transition-colors hover:text-error disabled:opacity-40"
+                    title="Remove item"
+                    aria-label="Remove item"
+                    [disabled]="mutating() && pendingProductId() === productId(item)"
+                    (click)="remove(item)"
+                  >
+                    <span class="material-symbols-outlined text-[20px]">delete</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="sticky top-40 flex flex-col gap-space-md lg:col-span-4">
+        <div class="rounded-2xl bg-surface-container-lowest p-space-lg shadow-md">
+          <div class="mb-space-md flex items-center justify-between pb-space-md">
+            <h2 class="font-display text-headline-md font-bold text-on-surface">Order Summary</h2>
+          </div>
+
+          <div class="space-y-space-sm pb-space-md text-body-md">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span
+                >Items Total ({{ numOfCartItems() }}
+                {{ numOfCartItems() === 1 ? 'unit' : 'units' }})</span
+              >
+              <span class="font-semibold text-on-surface"
+                >{{ totalCartPrice() | number }} EGP</span
+              >
+            </div>
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span>Delivery Charges</span>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold text-secondary">Calculated at checkout</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-space-lg pt-space-md">
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span class="font-display text-headline-sm font-bold text-on-surface"
+                  >Total Amount</span
+                >
+                <span class="block text-label-sm text-on-surface-variant"
+                  >Before shipping & payment</span
+                >
+              </div>
+              <div class="text-right">
+                <span class="font-display text-headline-lg font-bold text-primary"
+                  >{{ totalCartPrice() | number }} EGP</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="flex h-12 w-full items-center justify-center gap-space-sm rounded-xl bg-primary text-label-lg font-bold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant active:scale-[0.99]"
+            (click)="goToCheckout()"
+          >
+            <span class="material-symbols-outlined text-[20px]">lock</span>
+            <span>Checkout • {{ totalCartPrice() | number }} EGP</span>
+          </button>
+          <p class="mt-space-sm text-center text-label-sm text-on-surface-variant">
+            Choose delivery address and payment on the next step.
+          </p>
+
+          <div class="mt-space-md space-y-space-xs pt-space-md text-on-surface-variant">
+            <div class="flex items-center gap-space-sm text-body-sm">
+              <span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
+              <span>100% Genuine and authentic merchandise</span>
+            </div>
+            <div class="flex items-center gap-space-sm text-body-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary">cached</span>
+              <span>14-Day Free returns & doorstep pickup guarantee</span>
+            </div>
+            <div class="flex items-center gap-space-sm text-body-sm">
+              <span class="material-symbols-outlined text-[18px] text-outline">shield</span>
+              <span>Safe banking 256-bit encryption layer</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

@@ -93,13 +93,15 @@
           <div class="mt-auto flex items-baseline justify-between pt-space-xs">
             <span class="font-display text-headline-sm font-bold text-on-surface">{{ item.price | number }} EGP</span>
           </div>
-          <a
-            class="mt-space-sm flex h-10 w-full items-center justify-center gap-1 rounded-lg bg-surface-container-low text-label-md font-semibold text-primary transition-all hover:bg-primary hover:text-on-primary"
-            [routerLink]="['/products', item._id]"
+          <button
+            type="button"
+            class="mt-space-sm flex h-10 w-full items-center justify-center gap-1 rounded-lg bg-surface-container-low text-label-md font-semibold text-primary transition-all hover:bg-primary hover:text-on-primary disabled:opacity-50"
+            [disabled]="cartMutating() && cartPendingProductId() === item._id"
+            (click)="addToCart(item)"
           >
             <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
-            <span>Add to Cart</span>
-          </a>
+            <span>{{ cartMutating() && cartPendingProductId() === item._id ? 'Adding…' : 'Add to Cart' }}</span>
+          </button>
         </article>
       }
     }

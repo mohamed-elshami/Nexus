@@ -1,0 +1,73 @@
+<section class="container-nexus flex flex-col gap-space-lg py-space-lg">
+  <app-breadcrumbs [items]="breadcrumbItems" />
+
+  <div
+    class="relative flex flex-col items-center overflow-hidden rounded-2xl bg-surface-container-lowest p-space-lg text-center shadow-sm sm:p-space-xl"
+  >
+    <div
+      class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-gradient-to-br from-primary-fixed/30 to-secondary-fixed/20 blur-3xl"
+    ></div>
+
+    <span
+      class="material-symbols-outlined relative mb-space-lg text-[180px] leading-none text-secondary sm:text-[220px]"
+      style="font-variation-settings: 'FILL' 1"
+      >check_circle</span
+    >
+
+    <span
+      class="rounded-full bg-secondary-fixed/30 px-space-sm py-0.5 text-label-sm font-bold tracking-wider text-secondary uppercase"
+      >Order Confirmed</span
+    >
+    <h1 class="mt-space-sm font-display text-headline-lg tracking-tight text-on-surface">
+      Thank you for shopping with Nexus
+    </h1>
+    <p class="mt-space-xs max-w-lg text-body-md text-on-surface-variant">
+      {{
+        message() ||
+          'Your order was placed successfully. We will prepare it for delivery to your selected address.'
+      }}
+    </p>
+
+    @if (lastOrder(); as order) {
+      <div
+        class="mt-space-lg w-full max-w-md rounded-xl bg-surface-container-low p-space-md text-left"
+      >
+        <div class="flex items-center justify-between text-body-sm">
+          <span class="text-on-surface-variant">Order ID</span>
+          <span class="font-semibold text-on-surface">{{ order._id || order.id }}</span>
+        </div>
+        @if (order.totalOrderPrice != null) {
+          <div class="mt-space-xs flex items-center justify-between text-body-sm">
+            <span class="text-on-surface-variant">Total</span>
+            <span class="font-semibold text-primary"
+              >{{ order.totalOrderPrice | number }} EGP</span
+            >
+          </div>
+        }
+        @if (order.paymentMethodType) {
+          <div class="mt-space-xs flex items-center justify-between text-body-sm">
+            <span class="text-on-surface-variant">Payment</span>
+            <span class="font-semibold text-on-surface capitalize">{{
+              order.paymentMethodType
+            }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="relative z-10 mt-space-lg flex flex-col gap-space-sm sm:flex-row">
+      <a
+        routerLink="/products"
+        class="flex h-11 items-center justify-center gap-space-xs rounded-lg bg-primary px-space-xl text-label-lg text-on-primary"
+      >
+        Continue Shopping
+      </a>
+      <a
+        routerLink="/orders"
+        class="flex h-11 items-center justify-center gap-space-xs rounded-lg bg-surface-container px-space-lg text-label-lg text-on-surface"
+      >
+        View Orders
+      </a>
+    </div>
+  </div>
+</section>

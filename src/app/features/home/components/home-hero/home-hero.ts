@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, finalize, of } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { API_ENDPOINTS } from '../../../../core/constants/api-endpoints';
+import { CartService } from '../../../cart/services/cart.service';
 import { Product, Products } from '../../../products/models/product.model';
 import { FadeIn } from '../../../../shared/directives/fade-in';
 
@@ -20,6 +21,10 @@ import { FadeIn } from '../../../../shared/directives/fade-in';
 })
 export class HomeHero {
   private readonly http = inject(HttpClient);
+  private readonly cartService = inject(CartService);
+
+  readonly cartMutating = this.cartService.mutating;
+  readonly cartPendingProductId = this.cartService.pendingProductId;
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -65,5 +70,9 @@ export class HomeHero {
       }
       return next;
     });
+  }
+
+  addToCart(product: Product): void {
+    this.cartService.addToCart(product._id);
   }
 }

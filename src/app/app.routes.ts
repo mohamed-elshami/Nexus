@@ -71,6 +71,54 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'cart',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Shopping Bag',
+            description:
+              'Review items in your Nexus cart, update quantities, and prepare for secure checkout.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () => import('./features/cart/pages/cart/cart').then((m) => m.Cart),
+      },
+      {
+        path: 'checkout',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Secure Checkout',
+            description:
+              'Choose a delivery address and payment method to complete your Nexus order.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/orders/pages/checkout/checkout').then((m) => m.Checkout),
+      },
+      {
+        path: 'checkout/success',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Order Confirmed',
+            description: 'Your Nexus order was placed successfully.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/orders/pages/checkout-success/checkout-success').then(
+            (m) => m.CheckoutSuccess,
+          ),
+      },
+      // Route Misr Stripe success_url is `{origin}/allorders`
+      {
+        path: 'allorders',
+        redirectTo: 'checkout/success',
+        pathMatch: 'full',
+      },
+      {
         path: 'profile',
         canActivate: [authGuard],
         data: {
