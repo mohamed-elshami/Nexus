@@ -1,0 +1,90 @@
+<section class="container-nexus flex flex-col gap-space-lg py-space-lg">
+  <app-breadcrumbs [items]="breadcrumbItems" />
+
+  <div>
+    <h1 class="font-display text-headline-lg font-bold text-on-surface">Help Center</h1>
+    <p class="mt-space-xs max-w-2xl text-body-md text-on-surface-variant">
+      Answers about orders, delivery, returns, and your Nexus account.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-space-lg lg:grid-cols-2">
+    <article id="returns" class="scroll-mt-44 rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+      <h2 class="flex items-center gap-space-xs font-display text-headline-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-primary">assignment_return</span>
+        Returns &amp; Refunds
+      </h2>
+      <p class="mt-space-sm text-body-md leading-relaxed text-on-surface-variant">
+        You can request a return within 14 days of delivery. Keep the item in its original condition
+        and packaging, and have your order ID ready.
+      </p>
+      <a routerLink="/orders" class="mt-space-md inline-flex items-center gap-1 text-label-md font-semibold text-primary hover:underline">
+        View your orders
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </a>
+    </article>
+
+    <article id="shipping" class="scroll-mt-44 rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+      <h2 class="flex items-center gap-space-xs font-display text-headline-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-primary">local_shipping</span>
+        Shipping Rates &amp; Policies
+      </h2>
+      <p class="mt-space-sm text-body-md leading-relaxed text-on-surface-variant">
+        Delivery charges depend on the order and are calculated at checkout. The shipping cost and
+        any tax are included in the order total shown before you place the order. Orders are
+        delivered to the shipping address you choose at checkout.
+      </p>
+    </article>
+
+    <article id="membership" class="scroll-mt-44 rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+      <h2 class="flex items-center gap-space-xs font-display text-headline-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-primary">workspace_premium</span>
+        Nexus Member Club
+      </h2>
+      <p class="mt-space-sm text-body-md leading-relaxed text-on-surface-variant">
+        A Nexus account keeps your wishlist, shopping bag, order history, and saved delivery
+        addresses together. Creating an account is free.
+      </p>
+      <div class="mt-space-md flex flex-wrap gap-space-sm">
+        <a routerLink="/register" class="inline-flex h-10 items-center rounded-lg bg-primary px-space-md text-label-md font-semibold text-on-primary">
+          Create an account
+        </a>
+        <a routerLink="/profile" class="inline-flex h-10 items-center rounded-lg bg-surface-container px-space-md text-label-md font-semibold text-on-surface">
+          My profile
+        </a>
+      </div>
+    </article>
+
+    <article id="contact" class="scroll-mt-44 rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+      <h2 class="flex items-center gap-space-xs font-display text-headline-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-primary">support_agent</span>
+        Contact Support
+      </h2>
+      <p class="mt-space-sm text-body-md leading-relaxed text-on-surface-variant">
+        For help with an order, open Order history and note the full order ID shown in the order
+        details. Include that ID when you ask about payment, delivery, or a return.
+      </p>
+      <a routerLink="/orders" class="mt-space-md inline-flex items-center gap-1 text-label-md font-semibold text-primary hover:underline">
+        Open order history
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </a>
+    </article>
+  </div>
+
+  <article id="faq" class="scroll-mt-44 rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+    <h2 class="mb-space-md font-display text-headline-sm font-bold text-on-surface">
+      Frequently asked questions
+    </h2>
+    <div class="flex flex-col gap-space-sm">
+      @for (item of faqs; track item.question) {
+        <details class="group rounded-xl bg-surface-container-low px-space-md py-space-sm">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-space-sm text-label-lg font-semibold text-on-surface">
+            {{ item.question }}
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform group-open:rotate-180">expand_more</span>
+          </summary>
+          <p class="mt-space-xs text-body-md text-on-surface-variant">{{ item.answer }}</p>
+        </details>
+      }
+    </div>
+  </article>
+</section>

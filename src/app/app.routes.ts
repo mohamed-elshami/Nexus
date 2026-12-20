@@ -163,6 +163,31 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/wishlist/pages/wishlist/wishlist').then((m) => m.Wishlist),
       },
+      {
+        path: 'help',
+        data: {
+          pageMeta: {
+            title: 'Help Center',
+            description:
+              'Find answers about Nexus orders, delivery, returns, payments, and your account.',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () => import('./features/info/pages/help/help').then((m) => m.Help),
+      },
+      {
+        path: 'terms',
+        data: {
+          pageMeta: {
+            title: 'Terms of Service',
+            description: 'Read the terms for using the Nexus store.',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () => import('./features/info/pages/terms/terms').then((m) => m.Terms),
+      },
+      {
+        path: 'addresses',
+        redirectTo: '/profile#addresses',
+      },
     ],
   },
   {
@@ -208,6 +233,24 @@ export const routes: Routes = [
           import('./features/auth/pages/forgot-password/forgot-password').then(
             (m) => m.ForgotPassword,
           ),
+      },
+    ],
+  },
+  {
+    path: '**',
+    component: WebsiteLayout,
+    children: [
+      {
+        path: '',
+        data: {
+          pageMeta: {
+            title: 'Page Not Found',
+            description: 'The page you requested could not be found on Nexus.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/info/pages/not-found/not-found').then((m) => m.NotFound),
       },
     ],
   },

@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { catchError, finalize, of } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { API_ENDPOINTS } from '../../../../core/constants/api-endpoints';
@@ -14,7 +15,7 @@ import { CartService } from '../../services/cart.service';
 
 @Component({
   selector: 'app-cart',
-  imports: [Breadcrumbs, RouterLink, DecimalPipe],
+  imports: [Breadcrumbs, RouterLink, DecimalPipe, FormsModule],
   templateUrl: './cart.html',
 })
 export class Cart implements OnInit {
@@ -35,6 +36,7 @@ export class Cart implements OnInit {
 
   readonly recommendations = signal<Product[]>([]);
   readonly recommendationsLoading = signal(false);
+  readonly couponCode = signal('');
 
   readonly breadcrumbItems: BreadcrumbItem[] = [
     { label: 'Home', path: '/' },
@@ -88,6 +90,10 @@ export class Cart implements OnInit {
 
   dismissStatus(): void {
     this.cartService.clearStatus();
+  }
+
+  applyCoupon(): void {
+    this.cartService.applyCoupon(this.couponCode());
   }
 
   goToCheckout(): void {

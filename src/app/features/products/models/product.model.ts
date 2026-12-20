@@ -42,4 +42,5 @@ export interface ProductQueryParams {
   subcategory?: string;
   ratingsAverageGte?: number;
   sort?: string;
+  keyword?: string;
 }

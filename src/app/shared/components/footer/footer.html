@@ -47,17 +47,12 @@
           >
             @for (link of section.links; track link.label) {
               <li>
-                @if (link.path === '#') {
-                  <a class="transition-colors hover:text-primary" href="#">{{
-                    link.label
-                  }}</a>
-                } @else {
-                  <a
-                    class="transition-colors hover:text-primary"
-                    [routerLink]="link.path"
-                    >{{ link.label }}</a
-                  >
-                }
+                <a
+                  class="transition-colors hover:text-primary"
+                  [routerLink]="link.path"
+                  [fragment]="link.fragment"
+                  >{{ link.label }}</a
+                >
               </li>
             }
           </ul>

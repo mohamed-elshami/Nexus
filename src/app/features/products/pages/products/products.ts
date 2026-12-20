@@ -175,6 +175,10 @@ export class Products implements OnInit {
       });
     }
 
+    if (current.keyword) {
+      chips.push({ key: 'keyword', label: `Search: ${current.keyword}` });
+    }
+
     return chips;
   });
 
@@ -219,6 +223,9 @@ export class Products implements OnInit {
       sort: current.sort,
     };
 
+    if (current.keyword) {
+      next.keyword = current.keyword;
+    }
     if (filters.priceGte != null) {
       next.priceGte = filters.priceGte;
     }
@@ -249,6 +256,7 @@ export class Products implements OnInit {
       page: 1,
       limit: current.limit,
       sort: current.sort,
+      ...(current.keyword ? { keyword: current.keyword } : {}),
     });
   }
 
@@ -262,6 +270,8 @@ export class Products implements OnInit {
       delete current.subcategory;
     } else if (key === 'rating') {
       delete current.ratingsAverageGte;
+    } else if (key === 'keyword') {
+      delete current.keyword;
     } else if (key.startsWith('category:')) {
       const id = key.replace('category:', '');
       current.categories = (current.categories ?? []).filter((item) => item !== id);
@@ -369,6 +379,7 @@ export class Products implements OnInit {
     const subcategory = params.get('subcategory') || undefined;
     const categories = params.getAll('categories').filter(Boolean);
     const brands = params.getAll('brands').filter(Boolean);
+    const keyword = params.get('keyword')?.trim();
 
     const query: ProductQueryParams = {
       page: Number.isFinite(page) && page > 0 ? page : 1,
@@ -398,6 +409,9 @@ export class Products implements OnInit {
     if (brands.length) {
       query.brands = brands;
     }
+    if (keyword) {
+      query.keyword = keyword;
+    }
 
     return query;
   }
@@ -413,6 +427,7 @@ export class Products implements OnInit {
       brands: query.brands?.length ? query.brands : null,
       subcategory: query.subcategory ?? null,
       ratingsAverageGte: query.ratingsAverageGte ?? null,
+      keyword: query.keyword || null,
       view: view !== 'grid' ? view : null,
     };
   }
