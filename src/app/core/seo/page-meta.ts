@@ -53,6 +53,7 @@ export class PageMeta {
     const href = this.document.location?.href;
     if (href?.startsWith('http')) {
       this.meta.updateTag({ property: 'og:url', content: href });
+      this.setCanonical(this.canonicalUrl());
     }
 
     if (page.image) {
@@ -60,6 +61,26 @@ export class PageMeta {
     } else {
       this.meta.removeTag('property="og:image"');
     }
+  }
+
+  private canonicalUrl(): string {
+    const location = this.document.location;
+    const page = new URLSearchParams(location.search).get('page');
+    const pageNumber = Number(page);
+    const pageQuery =
+      page && Number.isInteger(pageNumber) && pageNumber > 1 ? `?page=${pageNumber}` : '';
+    return `${location.origin}${location.pathname}${pageQuery}`;
+  }
+
+  private setCanonical(href: string): void {
+    const head = this.document.head;
+    let link = head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = this.document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      head.appendChild(link);
+    }
+    link.setAttribute('href', href);
   }
 
   private applyFromRoute(): void {
