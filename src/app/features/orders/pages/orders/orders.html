@@ -1,19 +1,242 @@
 <section class="container-nexus flex flex-col gap-space-lg py-space-lg">
   <app-breadcrumbs [items]="breadcrumbItems" />
 
-  <div class="flex flex-col items-center rounded-2xl bg-surface-container-lowest p-space-xl text-center shadow-sm">
-    <span class="material-symbols-outlined mb-space-md text-[64px] text-on-surface-variant"
-      >package_2</span
-    >
-    <h1 class="font-display text-headline-md text-on-surface">Order history</h1>
-    <p class="mt-space-xs max-w-md text-body-md text-on-surface-variant">
-      Your past orders will show up here once this page is connected to the API.
-    </p>
-    <a
-      routerLink="/products"
-      class="mt-space-lg flex h-11 items-center justify-center rounded-lg bg-primary px-space-xl text-label-lg text-on-primary"
-    >
-      Continue Shopping
-    </a>
+  <div class="flex flex-wrap items-center gap-space-sm">
+    <span class="material-symbols-outlined text-[28px] text-primary">package_2</span>
+    <h1 class="font-display text-headline-md font-bold text-on-surface">Order history</h1>
+    @if (!isEmpty()) {
+      <span
+        class="rounded-full bg-surface-container px-space-xs py-0.5 text-label-md font-semibold text-primary"
+      >
+        {{ orders().length }} {{ orders().length === 1 ? 'Order' : 'Orders' }}
+      </span>
+    }
   </div>
+
+  @if (error()) {
+    <div
+      class="flex flex-wrap items-center justify-between gap-space-sm rounded-xl bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"
+      role="alert"
+    >
+      <span>{{ error() }}</span>
+      <button
+        type="button"
+        class="rounded-lg bg-error px-space-md py-1 text-label-md font-semibold text-on-error"
+        (click)="retry()"
+      >
+        Try again
+      </button>
+    </div>
+  }
+
+  @if (loading() && isEmpty()) {
+    <div class="flex flex-col gap-space-md">
+      @for (i of skeletons; track i) {
+        <div class="h-40 animate-pulse rounded-xl bg-surface-container-low"></div>
+      }
+    </div>
+  } @else if (isEmpty() && !error()) {
+    <div
+      class="relative flex flex-col items-center overflow-hidden rounded-2xl bg-surface-container-lowest p-space-lg text-center shadow-sm sm:p-space-xl"
+    >
+      <span class="material-symbols-outlined mb-space-lg text-[72px] leading-none text-primary"
+        >package_2</span
+      >
+      <h2 class="font-display text-headline-lg tracking-tight text-on-surface">
+        You have no orders yet
+      </h2>
+      <p class="mt-space-xs max-w-lg text-body-md leading-relaxed text-on-surface-variant">
+        When you place an order, it will appear here with its items, payment, and delivery status.
+      </p>
+      <a
+        routerLink="/products"
+        class="mt-space-lg flex h-11 items-center justify-center gap-space-xs rounded-lg bg-primary px-space-xl text-label-lg text-on-primary shadow-sm transition-all hover:bg-on-primary-fixed-variant"
+      >
+        <span class="material-symbols-outlined text-[20px]">explore</span>
+        Continue Shopping
+      </a>
+    </div>
+  } @else if (!isEmpty()) {
+    <div class="flex flex-col gap-space-md">
+      @for (order of orders(); track order._id) {
+        <article class="overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm">
+          <div
+            class="flex flex-col gap-space-md bg-surface-container-low p-space-md md:flex-row md:items-center md:justify-between"
+          >
+            <div class="grid grid-cols-2 gap-space-md sm:grid-cols-4">
+              <div>
+                <p class="text-label-sm text-on-surface-variant">Order ID</p>
+                <p class="truncate text-label-md font-semibold text-on-surface" [title]="order._id">
+                  #{{ order._id.slice(-8) }}
+                </p>
+              </div>
+              <div>
+                <p class="text-label-sm text-on-surface-variant">Placed</p>
+                <p class="text-label-md font-semibold text-on-surface">
+                  {{ order.createdAt | date: 'mediumDate' }}
+                </p>
+              </div>
+              <div>
+                <p class="text-label-sm text-on-surface-variant">Payment</p>
+                <p class="text-label-md font-semibold text-on-surface">{{ paymentLabel(order) }}</p>
+              </div>
+              <div>
+                <p class="text-label-sm text-on-surface-variant">Total</p>
+                <p class="text-label-md font-bold text-primary">
+                  {{ order.totalOrderPrice | number }} EGP
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-space-xs">
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-space-sm py-1 text-label-sm font-semibold"
+                [class.bg-secondary-container]="order.isPaid"
+                [class.text-on-secondary-container]="order.isPaid"
+                [class.bg-surface-container]="!order.isPaid"
+                [class.text-on-surface-variant]="!order.isPaid"
+              >
+                <span class="material-symbols-outlined text-[16px]">{{
+                  order.isPaid ? 'check_circle' : 'schedule'
+                }}</span>
+                {{ order.isPaid ? 'Paid' : 'Unpaid' }}
+              </span>
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-space-sm py-1 text-label-sm font-semibold"
+                [class.bg-secondary-container]="order.isDelivered"
+                [class.text-on-secondary-container]="order.isDelivered"
+                [class.bg-surface-container]="!order.isDelivered"
+                [class.text-on-surface-variant]="!order.isDelivered"
+              >
+                <span class="material-symbols-outlined text-[16px]">{{
+                  order.isDelivered ? 'local_shipping' : 'inventory_2'
+                }}</span>
+                {{ order.isDelivered ? 'Delivered' : 'Processing' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-space-md p-space-md">
+            <div class="flex flex-wrap items-center justify-between gap-space-sm">
+              <div class="flex items-center gap-space-sm">
+                <div class="flex -space-x-3">
+                  @for (item of (order.cartItems ?? []).slice(0, 4); track item._id ?? $index) {
+                    @if (productImage(item)) {
+                      <img
+                        [src]="productImage(item)"
+                        [alt]="productTitle(item)"
+                        class="h-12 w-12 rounded-lg border-2 border-surface-container-lowest bg-surface-container-low object-contain mix-blend-multiply"
+                      />
+                    }
+                  }
+                </div>
+                <span class="text-body-sm text-on-surface-variant">
+                  {{ itemCount(order) }} {{ itemCount(order) === 1 ? 'item' : 'items' }}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="flex items-center gap-1 rounded-lg px-space-sm py-1 text-label-md font-semibold text-primary transition-colors hover:bg-surface-container"
+                [attr.aria-expanded]="expandedId() === order._id"
+                (click)="toggleDetails(order)"
+              >
+                {{ expandedId() === order._id ? 'Hide details' : 'View details' }}
+                <span
+                  class="material-symbols-outlined text-[18px] transition-transform"
+                  [class.rotate-180]="expandedId() === order._id"
+                  >expand_more</span
+                >
+              </button>
+            </div>
+
+            @if (expandedId() === order._id) {
+              <div class="grid grid-cols-1 gap-space-lg border-t border-surface-container pt-space-md lg:grid-cols-12">
+                <div class="flex flex-col gap-space-sm lg:col-span-8">
+                  @for (item of order.cartItems ?? []; track item._id ?? $index) {
+                    <div
+                      class="flex items-center gap-space-md rounded-lg bg-surface-container-low p-space-sm"
+                    >
+                      <a
+                        [routerLink]="['/products', productId(item)]"
+                        class="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-container-highest isolate"
+                      >
+                        @if (productImage(item)) {
+                          <img
+                            [src]="productImage(item)"
+                            [alt]="productTitle(item)"
+                            class="h-full w-full object-contain mix-blend-multiply"
+                          />
+                        }
+                      </a>
+                      <div class="min-w-0 flex-1">
+                        <a [routerLink]="['/products', productId(item)]">
+                          <p
+                            class="truncate text-label-md font-semibold text-on-surface hover:text-primary"
+                          >
+                            {{ productTitle(item) }}
+                          </p>
+                        </a>
+                        <p class="text-body-sm text-on-surface-variant">
+                          {{ item.price | number }} EGP × {{ item.count }}
+                        </p>
+                      </div>
+                      <p class="shrink-0 text-label-md font-bold text-on-surface">
+                        {{ item.price * item.count | number }} EGP
+                      </p>
+                    </div>
+                  }
+                </div>
+
+                <div class="flex flex-col gap-space-md lg:col-span-4">
+                  @if (order.shippingAddress; as address) {
+                    <div class="rounded-lg bg-surface-container-low p-space-md">
+                      <p
+                        class="mb-space-xs flex items-center gap-1 text-label-md font-semibold text-on-surface"
+                      >
+                        <span class="material-symbols-outlined text-[18px] text-primary"
+                          >home_pin</span
+                        >
+                        Shipping address
+                      </p>
+                      <p class="text-body-sm text-on-surface-variant">{{ address.details }}</p>
+                      <p class="text-body-sm text-on-surface-variant">
+                        {{ address.city }}
+                        @if (address.postalCode) {
+                          , {{ address.postalCode }}
+                        }
+                      </p>
+                      <p class="text-body-sm text-on-surface-variant">{{ address.phone }}</p>
+                    </div>
+                  }
+
+                  <div class="rounded-lg bg-surface-container-low p-space-md text-body-sm">
+                    @if (order.shippingPrice) {
+                      <div class="flex justify-between text-on-surface-variant">
+                        <span>Shipping</span>
+                        <span>{{ order.shippingPrice | number }} EGP</span>
+                      </div>
+                    }
+                    @if (order.taxPrice) {
+                      <div class="flex justify-between text-on-surface-variant">
+                        <span>Tax</span>
+                        <span>{{ order.taxPrice | number }} EGP</span>
+                      </div>
+                    }
+                    <div class="flex justify-between font-semibold text-on-surface">
+                      <span>Total</span>
+                      <span class="text-primary">{{ order.totalOrderPrice | number }} EGP</span>
+                    </div>
+                    <p class="mt-space-xs break-all text-label-sm text-outline">
+                      Order ID: {{ order._id }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
 </section>
