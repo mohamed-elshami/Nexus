@@ -31,21 +31,58 @@ export class OrderService {
   private readonly _error = signal<string | null>(null);
   private readonly _message = signal<string | null>(null);
   private readonly _lastOrder = signal<OrderData | null>(null);
+  private readonly _orders = signal<OrderData[]>([]);
+  private readonly _ordersLoading = signal(false);
+  private readonly _ordersError = signal<string | null>(null);
+  private readonly _ordersLoaded = signal(false);
 
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly message = this._message.asReadonly();
   readonly lastOrder = this._lastOrder.asReadonly();
+  readonly orders = this._orders.asReadonly();
+  readonly ordersLoading = this._ordersLoading.asReadonly();
+  readonly ordersError = this._ordersError.asReadonly();
+  readonly ordersLoaded = this._ordersLoaded.asReadonly();
 
   private readonly cashRequest$ = new Subject<{ cartId: string; address: ShippingAddress }>();
   private readonly cardRequest$ = new Subject<{ cartId: string; address: ShippingAddress }>();
+  private readonly ordersRequest$ = new Subject<string>();
 
   private cashRequestId = 0;
   private cardRequestId = 0;
+  private ordersRequestId = 0;
+  private currentUserId: string | null = null;
 
   constructor() {
     this.bindCashOrder();
     this.bindCardCheckout();
+    this.bindUserOrders();
+
+    this.authService.sessionUserId.subscribe((id) => {
+      this.currentUserId = id;
+      if (!id) {
+        this.ordersRequestId++;
+        this._orders.set([]);
+        this._ordersLoaded.set(false);
+        this._ordersLoading.set(false);
+        this._ordersError.set(null);
+      }
+    });
+  }
+
+  /** Loads the signed-in user's orders from GET /api/v1/orders/user/{userId}. */
+  getUserOrders(): void {
+    if (!this.authService.token()) {
+      this._orders.set([]);
+      return;
+    }
+
+    const userId = this.currentUserId ?? this.userIdFromToken();
+    if (!userId) {
+      return;
+    }
+    this.ordersRequest$.next(userId);
   }
 
   placeOrder(method: PaymentMethod, address: ShippingAddress): void {
@@ -190,6 +227,66 @@ export class OrderService {
         this._message.set(result.response.message ?? 'Redirecting to secure payment…');
         window.location.href = sessionUrl;
       });
+  }
+
+  private bindUserOrders(): void {
+    this.ordersRequest$
+      .pipe(
+        switchMap((userId) => {
+          const requestId = ++this.ordersRequestId;
+          this._ordersLoading.set(true);
+          this._ordersError.set(null);
+
+          return this.http
+            .get<OrderData[] | { data?: OrderData[] }>(
+              `${environment.apiUrl}${API_ENDPOINTS.orders.byUser(userId)}`,
+              { headers: this.authHeaders() },
+            )
+            .pipe(
+              map((response) => ({ response, requestId })),
+              catchError((err: unknown) => {
+                if (requestId === this.ordersRequestId) {
+                  this._ordersError.set(this.readError(err, 'Failed to load orders'));
+                }
+                return of({ response: null, requestId });
+              }),
+              finalize(() => {
+                if (requestId === this.ordersRequestId) {
+                  this._ordersLoading.set(false);
+                }
+              }),
+            );
+        }),
+      )
+      .subscribe((result) => {
+        if (result.requestId !== this.ordersRequestId || !result.response) {
+          return;
+        }
+
+        const list = Array.isArray(result.response)
+          ? result.response
+          : (result.response.data ?? []);
+        const sorted = [...list].sort(
+          (a, b) => Date.parse(b.createdAt ?? '') - Date.parse(a.createdAt ?? '') || 0,
+        );
+        this._orders.set(sorted);
+        this._ordersLoaded.set(true);
+      });
+  }
+
+  private userIdFromToken(): string | null {
+    const token = this.authService.token();
+    const payload = token?.split('.')[1];
+    if (!payload || !isPlatformBrowser(this.platformId)) {
+      return null;
+    }
+    try {
+      const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const decoded = JSON.parse(atob(normalized)) as { id?: string };
+      return decoded.id ?? null;
+    } catch {
+      return null;
+    }
   }
 
   private authHeaders(): HttpHeaders {
