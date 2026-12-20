@@ -29,6 +29,7 @@
     >
       <span
         class="material-symbols-outlined text-[18px]"
+        [class.text-error]="wishlistActive()"
         [style.font-variation-settings]="wishlistActive() ? `'FILL' 1` : null"
         >favorite</span
       >

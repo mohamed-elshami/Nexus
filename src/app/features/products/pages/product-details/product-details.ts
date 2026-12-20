@@ -1,9 +1,11 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import {
   Component,
   DestroyRef,
+  HostListener,
   OnInit,
+  PLATFORM_ID,
   computed,
   effect,
   inject,
@@ -18,6 +20,7 @@ import { PageMeta } from '../../../../core/seo/page-meta';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrumbs/breadcrumb.model';
 import { Breadcrumbs } from '../../../../shared/components/breadcrumbs/breadcrumbs';
 import { CartService } from '../../../cart/services/cart.service';
+import { WishlistService } from '../../../wishlist/services/wishlist.service';
 import { Product, Products } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
 
@@ -29,10 +32,12 @@ import { ProductService } from '../../services/product.service';
 export class ProductDetails implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly cartService = inject(CartService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pageMeta = inject(PageMeta);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly cartMutating = this.cartService.mutating;
   readonly cartPendingProductId = this.cartService.pendingProductId;
@@ -48,8 +53,13 @@ export class ProductDetails implements OnInit {
   );
 
   readonly selectedImage = signal('');
+  readonly zoomOpen = signal(false);
   readonly quantity = signal(1);
-  readonly wishlistActive = signal(false);
+  readonly wishlistActive = computed(() => {
+    const item = this.product();
+    const productId = item?._id || item?.id || this.id();
+    return productId ? this.wishlistService.ids().has(productId) : false;
+  });
   readonly writeReviewOpen = signal(false);
   readonly cartAlertVisible = signal(false);
   readonly relatedProducts = signal<Product[]>([]);
@@ -188,13 +198,46 @@ export class ProductDetails implements OnInit {
       }
       this.quantity.set(1);
       this.selectedImage.set('');
-      this.wishlistActive.set(false);
+      this.closeZoom();
       this.writeReviewOpen.set(false);
       this.cartAlertVisible.set(false);
       this.draftRating.set(4);
       this.draftComment.set('');
       this.productService.getProductById(id);
     });
+  }
+
+  openZoom(): void {
+    if (!this.activeImage()) {
+      return;
+    }
+    this.zoomOpen.set(true);
+    this.setBodyScrollLocked(true);
+  }
+
+  closeZoom(): void {
+    this.zoomOpen.set(false);
+    this.setBodyScrollLocked(false);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onZoomKeydown(event: KeyboardEvent): void {
+    if (!this.zoomOpen()) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      this.closeZoom();
+    } else if (event.key === 'ArrowLeft') {
+      this.prevImage();
+    } else if (event.key === 'ArrowRight') {
+      this.nextImage();
+    }
+  }
+
+  private setBodyScrollLocked(locked: boolean): void {
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.style.overflow = locked ? 'hidden' : '';
+    }
   }
 
   selectImage(url: string): void {
@@ -241,7 +284,11 @@ export class ProductDetails implements OnInit {
   }
 
   toggleWishlist(): void {
-    this.wishlistActive.update((active) => !active);
+    const item = this.product();
+    const productId = item?._id || item?.id || this.id();
+    if (productId) {
+      this.wishlistService.toggle(productId);
+    }
   }
 
   toggleWriteReview(): void {

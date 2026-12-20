@@ -137,6 +137,32 @@ export const routes: Routes = [
         redirectTo: 'profile',
         pathMatch: 'full',
       },
+      {
+        path: 'orders',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Order History',
+            description: 'View and track your Nexus orders.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/orders/pages/orders/orders').then((m) => m.Orders),
+      },
+      {
+        path: 'wishlist',
+        canActivate: [authGuard],
+        data: {
+          pageMeta: {
+            title: 'Wishlist',
+            description: 'Products you saved for later on Nexus.',
+            robots: 'noindex,follow',
+          } satisfies PageMetaData,
+        },
+        loadComponent: () =>
+          import('./features/wishlist/pages/wishlist/wishlist').then((m) => m.Wishlist),
+      },
     ],
   },
   {

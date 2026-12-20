@@ -1,0 +1,100 @@
+<section class="container-nexus flex flex-col gap-space-lg py-space-lg">
+  <app-breadcrumbs [items]="breadcrumbItems" />
+
+  @if (error()) {
+    <div
+      class="flex items-start justify-between gap-space-sm rounded-xl bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"
+      role="alert"
+    >
+      <span>{{ error() }}</span>
+      <button
+        type="button"
+        class="shrink-0 text-on-error-container/80 hover:text-on-error-container"
+        aria-label="Dismiss error"
+        (click)="dismissStatus()"
+      >
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  }
+
+  @if (message()) {
+    <div
+      class="flex items-start justify-between gap-space-sm rounded-xl bg-secondary-container/40 px-space-md py-space-sm text-body-sm text-on-secondary-container"
+      role="status"
+    >
+      <span class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+        {{ message() }}
+      </span>
+      <button
+        type="button"
+        class="shrink-0 opacity-70 hover:opacity-100"
+        aria-label="Dismiss message"
+        (click)="dismissStatus()"
+      >
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  }
+
+  @if (loading() && isEmpty()) {
+    <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
+      @for (i of skeletons; track i) {
+        <div class="h-80 animate-pulse rounded-xl bg-surface-container-low"></div>
+      }
+    </div>
+  } @else if (isEmpty()) {
+    <div
+      class="relative flex flex-col items-center overflow-hidden rounded-2xl bg-surface-container-lowest p-space-lg text-center shadow-sm sm:p-space-xl"
+    >
+      <div
+        class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-gradient-to-br from-primary-fixed/30 to-secondary-fixed/20 blur-3xl"
+      ></div>
+      <span
+        class="material-symbols-outlined relative mb-space-lg text-[72px] leading-none text-primary"
+        >favorite</span
+      >
+      <span
+        class="rounded-full bg-secondary-fixed/30 px-space-sm py-0.5 text-label-sm font-bold tracking-wider text-secondary uppercase"
+        >Saved for later</span
+      >
+      <h1 class="mt-space-xs font-display text-headline-lg tracking-tight text-on-surface">
+        Your Wishlist is Empty
+      </h1>
+      <p class="mt-space-xs max-w-lg text-body-md leading-relaxed text-on-surface-variant">
+        Tap the heart on any product to save it here and come back to it later.
+      </p>
+      <a
+        routerLink="/products"
+        class="mt-space-lg flex h-11 items-center justify-center gap-space-xs rounded-lg bg-primary px-space-xl text-label-lg text-on-primary shadow-sm transition-all hover:bg-on-primary-fixed-variant"
+      >
+        <span class="material-symbols-outlined text-[20px]">explore</span>
+        Browse Products
+      </a>
+    </div>
+  } @else {
+    <div class="flex items-center gap-space-sm">
+      <span class="material-symbols-outlined text-[24px] text-error" style="font-variation-settings: 'FILL' 1"
+        >favorite</span
+      >
+      <h1 class="font-display text-headline-md font-bold text-on-surface">Wishlist</h1>
+      <span
+        class="rounded-full bg-surface-container px-space-xs py-0.5 text-label-md font-semibold text-primary"
+      >
+        {{ count() }} {{ count() === 1 ? 'Item' : 'Items' }}
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
+      @for (product of products(); track product._id) {
+        <app-grid-product-card
+          [product]="product"
+          [wishlistActive]="true"
+          (addToCart)="addToCart($event)"
+          (toggleWishlist)="remove($event)"
+        />
+      }
+    </div>
+  }
+</section>

@@ -17,6 +17,7 @@ import { Breadcrumbs } from '../../../../shared/components/breadcrumbs/breadcrum
 import { AuthService } from '../../../auth/services/auth.service';
 import { Address } from '../../models/address.model';
 import { UserService } from '../../services/user.service';
+import { WishlistService } from '../../../wishlist/services/wishlist.service';
 
 const CITIES = [
   'Cairo',
@@ -35,6 +36,7 @@ const CITIES = [
 })
 export class Profile implements OnInit {
   private readonly userService = inject(UserService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly authService = inject(AuthService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly router = inject(Router);
@@ -77,7 +79,7 @@ export class Profile implements OnInit {
     return name ? name.charAt(0).toUpperCase() : '?';
   });
 
-  readonly wishlistCount = computed(() => this.user()?.wishlist?.length ?? 0);
+  readonly wishlistCount = this.wishlistService.count;
   readonly addressCount = computed(() => this.addresses().length);
 
   readonly passwordStrengthLabel = computed(() => {
