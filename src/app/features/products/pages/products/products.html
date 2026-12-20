@@ -3,7 +3,10 @@
   <div
     class="mb-space-md flex flex-col justify-between gap-space-sm sm:flex-row sm:items-center"
   >
-    <app-breadcrumbs [items]="breadcrumbItems" />
+    <div class="flex flex-col gap-space-xs">
+      <app-breadcrumbs [items]="breadcrumbItems" />
+      <h1 class="font-display text-headline-md font-bold text-on-surface">Products</h1>
+    </div>
 
     <div class="flex items-center gap-space-sm sm:justify-end">
       <button

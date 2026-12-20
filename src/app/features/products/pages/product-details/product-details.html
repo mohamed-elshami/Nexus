@@ -4,6 +4,8 @@
       <span class="material-symbols-outlined animate-pulse text-[40px]">progress_activity</span>
       <p class="text-body-md">Loading product…</p>
     </div>
+  } @else if (notFound()) {
+    <app-not-found />
   } @else if (error() && !product()) {
     <div
       class="rounded-xl bg-error-container px-space-md py-space-sm text-body-sm text-on-error-container"

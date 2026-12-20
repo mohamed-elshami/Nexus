@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Observable,
@@ -38,6 +38,7 @@ export class ProductService {
   private readonly _results = signal(0);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
+  private readonly _notFound = signal(false);
 
   readonly products = this._products.asReadonly();
   readonly product = this._product.asReadonly();
@@ -45,6 +46,7 @@ export class ProductService {
   readonly results = this._results.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
+  readonly notFound = this._notFound.asReadonly();
 
   private readonly productsRequest$ = new Subject<ProductQueryParams | undefined>();
   private readonly productByIdRequest$ = new Subject<string>();
@@ -100,11 +102,19 @@ export class ProductService {
           const requestId = ++this.productByIdRequestId;
           this._loading.set(true);
           this._error.set(null);
+          this._notFound.set(false);
+          this._product.set(null);
 
           return this.http.get<ProductResponse>(this.productBaseUrl(id)).pipe(
-            catchError((err) => {
+            map((response) => ({ response, requestId })),
+            catchError((err: unknown) => {
               if (requestId === this.productByIdRequestId) {
-                this._error.set(err?.message ?? 'Failed to load product');
+                const status = err instanceof HttpErrorResponse ? err.status : 0;
+                // The API returns 400 for an invalid id and 404 for an id that has no product.
+                this._notFound.set(status === 400 || status === 404);
+                this._error.set(
+                  err instanceof Error ? err.message : 'Failed to load product',
+                );
                 this._product.set(null);
               }
               return of(null);
@@ -117,11 +127,16 @@ export class ProductService {
           );
         }),
       )
-      .subscribe((response) => {
-        if (!response) {
+      .subscribe((result) => {
+        if (!result || result.requestId !== this.productByIdRequestId) {
           return;
         }
-        this._product.set(response.data);
+        if (!result.response?.data) {
+          this._notFound.set(true);
+          this._product.set(null);
+          return;
+        }
+        this._product.set(result.response.data);
       });
   }
 
