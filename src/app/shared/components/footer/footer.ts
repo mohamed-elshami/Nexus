@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 interface FooterLink {
   label: string;
   path: string;
+  fragment?: string;
 }
 
 interface FooterLinkSection {
@@ -32,20 +33,20 @@ export class Footer {
       title: 'Customer Care',
       links: [
         { label: 'Track Your Package', path: '/orders' },
-        { label: 'Returns & Refunds', path: '#' },
-        { label: 'Shipping Rates & Policies', path: '#' },
-        { label: 'Help Center / FAQs', path: '#' },
-        { label: 'Contact Support', path: '#' },
+        { label: 'Returns & Refunds', path: '/help', fragment: 'returns' },
+        { label: 'Shipping Rates & Policies', path: '/help', fragment: 'shipping' },
+        { label: 'Help Center / FAQs', path: '/help', fragment: 'faq' },
+        { label: 'Contact Support', path: '/help', fragment: 'contact' },
       ],
     },
     {
       title: 'Account & Nexus+',
       links: [
         { label: 'My Profile', path: '/profile' },
-        { label: 'Delivery Addresses', path: '/addresses' },
+        { label: 'Delivery Addresses', path: '/profile', fragment: 'addresses' },
         { label: 'Order Archives', path: '/orders' },
-        { label: 'Nexus Member Club', path: '#' },
-        { label: 'Terms of Service', path: '#' },
+        { label: 'Nexus Member Club', path: '/help', fragment: 'membership' },
+        { label: 'Terms of Service', path: '/terms' },
       ],
     },
   ];

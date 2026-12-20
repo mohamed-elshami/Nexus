@@ -1,10 +1,14 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import {
+  Observable,
   Subject,
   catchError,
+  expand,
   finalize,
+  map,
   of,
+  reduce,
   switchMap,
 } from 'rxjs';
 import { API_ENDPOINTS } from '../../../core/constants/api-endpoints';
@@ -16,6 +20,8 @@ import {
   ProductResponse,
   Products,
 } from '../models/product.model';
+
+const API_PAGE_LIMIT = 50;
 
 @Injectable({
   providedIn: 'root',
@@ -53,30 +59,34 @@ export class ProductService {
           this._loading.set(true);
           this._error.set(null);
 
-          return this.http
-            .get<Products>(this.productsBaseUrl, {
-              params: this.buildParams(params),
-            })
-            .pipe(
-              catchError((err) => {
-                if (requestId === this.productsRequestId) {
-                  this._error.set(err?.message ?? 'Failed to load products');
-                  this._products.set([]);
-                  this._pagination.set(null);
-                  this._results.set(0);
-                }
-                return of(null);
-              }),
-              finalize(() => {
-                if (requestId === this.productsRequestId) {
-                  this._loading.set(false);
-                }
-              }),
-            );
+          const keyword = params?.keyword?.trim();
+          const request$ = keyword
+            ? this.searchProducts({ ...params, keyword })
+            : this.http.get<Products>(this.productsBaseUrl, {
+                params: this.buildParams(params),
+              });
+
+          return request$.pipe(
+            map((response) => ({ response, requestId })),
+            catchError((err) => {
+              if (requestId === this.productsRequestId) {
+                this._error.set(err?.message ?? 'Failed to load products');
+                this._products.set([]);
+                this._pagination.set(null);
+                this._results.set(0);
+              }
+              return of({ response: null, requestId });
+            }),
+            finalize(() => {
+              if (requestId === this.productsRequestId) {
+                this._loading.set(false);
+              }
+            }),
+          );
         }),
       )
-      .subscribe((response) => {
-        if (!response) {
+      .subscribe(({ response, requestId }) => {
+        if (!response || requestId !== this.productsRequestId) {
           return;
         }
         this._products.set(response.data);
@@ -121,6 +131,64 @@ export class ProductService {
 
   getProductById(id: string): void {
     this.productByIdRequest$.next(id);
+  }
+
+  /**
+   * The catalog API only matches an exact title, so a text search loads the
+   * filtered catalog and matches title, brand, and category here.
+   */
+  private searchProducts(params: ProductQueryParams): Observable<Products> {
+    const keyword = (params.keyword ?? '').trim().toLowerCase();
+    const terms = keyword.split(/\s+/).filter(Boolean);
+    const fetchPage = (page: number) =>
+      this.http.get<Products>(this.productsBaseUrl, {
+        params: this.buildParams({ ...params, page, limit: API_PAGE_LIMIT }),
+      });
+
+    return fetchPage(1).pipe(
+      expand((response) => {
+        const nextPage = response.metadata?.nextPage;
+        return nextPage ? fetchPage(nextPage) : of();
+      }),
+      reduce((all, response) => all.concat(response.data ?? []), [] as Product[]),
+      map((all) => {
+        const matches = all.filter((product) => {
+          const haystack = [
+            product.title,
+            product.brand?.name,
+            product.category?.name,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return terms.every((term) => haystack.includes(term));
+        });
+
+        const limit = params.limit ?? 12;
+        const numberOfPages = Math.max(1, Math.ceil(matches.length / limit));
+        const requested = params.page ?? 1;
+        const currentPage = Math.min(Math.max(1, requested), numberOfPages);
+        const start = (currentPage - 1) * limit;
+
+        const metadata: PaginationMetadata = {
+          currentPage,
+          numberOfPages: matches.length ? numberOfPages : 0,
+          limit,
+        };
+        if (currentPage < numberOfPages && matches.length) {
+          metadata.nextPage = currentPage + 1;
+        }
+        if (currentPage > 1) {
+          metadata.prevPage = currentPage - 1;
+        }
+
+        return {
+          results: matches.length,
+          metadata,
+          data: matches.slice(start, start + limit),
+        };
+      }),
+    );
   }
 
   private buildParams(params?: ProductQueryParams): HttpParams {

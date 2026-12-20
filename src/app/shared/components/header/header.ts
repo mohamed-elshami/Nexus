@@ -2,8 +2,11 @@ import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 import {
   Component,
   DestroyRef,
+  ElementRef,
+  HostListener,
   OnInit,
   PLATFORM_ID,
+  viewChild,
   computed,
   effect,
   inject,
@@ -43,6 +46,8 @@ export class Header implements OnInit {
   readonly categoryMenuOpen = signal(false);
   readonly userMenuOpen = signal(false);
   readonly selectedCategoryId = signal<string | null>(null);
+  readonly searchTerm = signal('');
+  private readonly desktopSearch = viewChild<ElementRef<HTMLInputElement>>('desktopSearch');
 
   readonly userInitial = computed(() => {
     const name = this.user()?.name?.trim();
@@ -94,12 +99,44 @@ export class Header implements OnInit {
       .subscribe(() => {
         this.userMenuOpen.set(false);
         this.syncSelectedCategoryFromUrl();
+        this.syncSearchFromUrl();
       });
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onShortcut(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      const input = this.desktopSearch()?.nativeElement;
+      if (!input || !isPlatformBrowser(this.platformId) || input.offsetParent === null) {
+        return;
+      }
+      event.preventDefault();
+      input.focus();
+      input.select();
+    }
+  }
+
+  submitSearch(event?: Event): void {
+    event?.preventDefault();
+    const keyword = this.searchTerm().trim();
+    const category = this.selectedCategoryId();
+    const queryParams: Record<string, string> = {};
+    if (keyword) {
+      queryParams['keyword'] = keyword;
+    }
+    if (category) {
+      queryParams['categories'] = category;
+    }
+
+    this.closeMenu();
+    this.closeCategoryMenu();
+    void this.router.navigate(['/products'], { queryParams });
   }
 
   ngOnInit(): void {
     this.categoryService.getCategories({ limit: 40 });
     this.syncSelectedCategoryFromUrl();
+    this.syncSearchFromUrl();
   }
 
   toggleMenu(): void {
@@ -175,6 +212,13 @@ export class Header implements OnInit {
     if (!next || !container.contains(next)) {
       close();
     }
+  }
+
+  private syncSearchFromUrl(): void {
+    const tree = this.router.parseUrl(this.router.url);
+    const isProducts = tree.root.children['primary']?.segments[0]?.path === 'products';
+    const keyword = isProducts ? tree.queryParams['keyword'] : null;
+    this.searchTerm.set(typeof keyword === 'string' ? keyword : '');
   }
 
   private syncSelectedCategoryFromUrl(): void {

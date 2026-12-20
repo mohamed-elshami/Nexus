@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe, isPlatformBrowser } from '@angular/common';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import {
   Component,
   DestroyRef,
@@ -12,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { API_ENDPOINTS } from '../../../../core/constants/api-endpoints';
@@ -23,6 +23,8 @@ import { CartService } from '../../../cart/services/cart.service';
 import { WishlistService } from '../../../wishlist/services/wishlist.service';
 import { Product, Products } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
+import { AuthService } from '../../../auth/services/auth.service';
+import { ReviewMutationResponse } from '../../../reviews/models/review.model';
 
 @Component({
   selector: 'app-product-details',
@@ -38,6 +40,12 @@ export class ProductDetails implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly pageMeta = inject(PageMeta);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
+  readonly reviewSubmitting = signal(false);
+  readonly reviewError = signal<string | null>(null);
+  readonly reviewSuccess = signal<string | null>(null);
 
   readonly cartMutating = this.cartService.mutating;
   readonly cartPendingProductId = this.cartService.pendingProductId;
@@ -203,6 +211,8 @@ export class ProductDetails implements OnInit {
       this.cartAlertVisible.set(false);
       this.draftRating.set(4);
       this.draftComment.set('');
+      this.reviewError.set(null);
+      this.reviewSuccess.set(null);
       this.productService.getProductById(id);
     });
   }
@@ -320,9 +330,76 @@ export class ProductDetails implements OnInit {
   }
 
   submitReview(): void {
-    this.writeReviewOpen.set(false);
-    this.draftComment.set('');
-    this.draftRating.set(4);
+    if (this.reviewSubmitting()) {
+      return;
+    }
+
+    const productId = this.product()?._id || this.id();
+    if (!productId) {
+      return;
+    }
+
+    if (!this.authService.isAuthenticated()) {
+      void this.router.navigate(['/login'], {
+        queryParams: { returnUrl: this.router.url },
+      });
+      return;
+    }
+
+    const comment = this.draftComment().trim();
+    this.reviewSuccess.set(null);
+    if (!comment) {
+      this.reviewError.set('Write a comment before submitting your review.');
+      return;
+    }
+
+    this.reviewSubmitting.set(true);
+    this.reviewError.set(null);
+
+    this.http
+      .post<ReviewMutationResponse>(
+        `${environment.apiUrl}${API_ENDPOINTS.reviews.byProduct(productId)}`,
+        { review: comment, rating: this.draftRating() },
+        { headers: new HttpHeaders({ token: this.authService.token() ?? '' }) },
+      )
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError((err: unknown) => {
+          this.reviewError.set(this.readReviewError(err));
+          return of(null);
+        }),
+      )
+      .subscribe((response) => {
+        this.reviewSubmitting.set(false);
+        if (!response) {
+          return;
+        }
+        this.writeReviewOpen.set(false);
+        this.draftComment.set('');
+        this.draftRating.set(4);
+        this.reviewSuccess.set('Your review was submitted.');
+        if (this.id() === productId) {
+          this.productService.getProductById(productId);
+        }
+      });
+  }
+
+  private readReviewError(err: unknown): string {
+    if (err instanceof HttpErrorResponse) {
+      const body = err.error as
+        | { message?: string; errors?: { msg?: string } | { msg?: string }[] }
+        | string
+        | null;
+      if (typeof body === 'string' && body.trim()) {
+        return body;
+      }
+      if (body && typeof body === 'object') {
+        const errors = body.errors;
+        const validation = Array.isArray(errors) ? errors[0]?.msg : errors?.msg;
+        return validation ?? body.message ?? 'Failed to submit review';
+      }
+    }
+    return 'Failed to submit review';
   }
 
   private loadRelated(categoryId: string, productId: string): void {
