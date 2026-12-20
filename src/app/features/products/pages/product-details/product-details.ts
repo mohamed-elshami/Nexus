@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, DatePipe, DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import {
   Component,
@@ -42,6 +42,7 @@ export class ProductDetails implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly pageMeta = inject(PageMeta);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly document = inject(DOCUMENT);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly responseInit = inject(RESPONSE_INIT, { optional: true });
@@ -207,11 +208,65 @@ export class ProductDetails implements OnInit {
       if (!item || item._id !== this.id()) {
         return;
       }
+      const description = productMetaDescription(item);
+      const origin = this.document.location?.origin ?? '';
+      const url = `${origin}/products/${item._id}`;
+      const productData: Record<string, unknown> = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: item.title,
+        description,
+        sku: item._id,
+        url,
+        ...(item.imageCover ? { image: [item.imageCover] } : {}),
+        ...(item.brand?.name
+          ? { brand: { '@type': 'Brand', name: item.brand.name } }
+          : {}),
+        ...(item.category?.name ? { category: item.category.name } : {}),
+        offers: {
+          '@type': 'Offer',
+          url,
+          priceCurrency: 'EGP',
+          price: item.price,
+          availability:
+            item.quantity > 0
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+        },
+      };
+
+      if (item.ratingsQuantity > 0 && item.ratingsAverage > 0) {
+        productData['aggregateRating'] = {
+          '@type': 'AggregateRating',
+          ratingValue: item.ratingsAverage,
+          reviewCount: item.ratingsQuantity,
+          bestRating: 5,
+          worstRating: 1,
+        };
+      }
+
+      const crumbs = this.breadcrumbItems();
+      const breadcrumbData = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.label,
+          ...(crumb.path
+            ? { item: `${origin}${crumb.path}` }
+            : index === crumbs.length - 1
+              ? { item: url }
+              : {}),
+        })),
+      };
+
       this.pageMeta.apply({
         title: item.title,
-        description: item.description || `View the price, photos, and reviews for ${item.title}.`,
+        description,
         image: item.imageCover,
         type: 'product',
+        structuredData: [productData, breadcrumbData],
       });
     });
   }
@@ -438,4 +493,19 @@ export class ProductDetails implements OnInit {
         );
       });
   }
+}
+
+const SPECIFICATION_LABEL =
+  /\b(Material|Colour Name|Department|Material Composition|ShellFabric\d*|Sole Material|Item Pack Quantity|Model Number|Screen size|Processor Information)\b/i;
+
+function productMetaDescription(item: Product): string {
+  const description = (item.description ?? '').replace(/\s+/g, ' ').trim();
+  if (description && !SPECIFICATION_LABEL.test(description)) {
+    return description;
+  }
+
+  const brand = item.brand?.name ? ` by ${item.brand.name}` : '';
+  const category = item.category?.name ? ` in ${item.category.name}` : '';
+  const price = Number.isFinite(item.price) ? ` for ${item.price} EGP` : '';
+  return `Shop ${item.title}${brand}${category} on Nexus${price}. View the price, photos, and reviews.`;
 }

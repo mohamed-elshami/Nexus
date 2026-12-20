@@ -17,7 +17,7 @@ export const routes: Routes = [
           pageMeta: {
             title: 'Next-Gen Shopping Experience',
             description:
-              'Immerse yourself in precision-engineered electronics, flagship smartphones, and runway fashion. Unrivaled speed, certified genuine curation, delivered to your doorstep.',
+              'Immerse yourself in precision-engineered electronics, flagship smartphones, and runway fashion, with genuine products delivered to your doorstep.',
           } satisfies PageMetaData,
         },
         loadComponent: () => import('./features/home/pages/home/home').then((m) => m.Home),
@@ -40,7 +40,7 @@ export const routes: Routes = [
           pageMeta: {
             title: 'Official Brand Stores & Flagship Partners',
             description:
-              'Shop 100% genuine products directly from verified international and regional flagships with manufacturer warranty, sealed packaging, and direct doorstep support.',
+              'Shop genuine products from verified international and regional brands, with manufacturer warranty, sealed packaging, and doorstep support.',
           } satisfies PageMetaData,
         },
         loadComponent: () => import('./features/brands/pages/brands/brands').then((m) => m.Brands),
@@ -198,7 +198,7 @@ export const routes: Routes = [
         path: 'login',
         data: {
           pageMeta: {
-            title: 'Welcome back to Nexus',
+            title: 'Sign in',
             description:
               'Sign in to access your saved addresses, track live orders, and unlock member rewards.',
             robots: authRobots,
@@ -210,7 +210,7 @@ export const routes: Routes = [
         path: 'register',
         data: {
           pageMeta: {
-            title: 'Create your Nexus account',
+            title: 'Create your account',
             description:
               'Add your details to save addresses, track live orders, and unlock member rewards.',
             robots: authRobots,

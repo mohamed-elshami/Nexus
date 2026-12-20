@@ -194,6 +194,15 @@ app.use((req, res, next) => {
         .replace(
           /(<link\s+rel="canonical"\s+href=")[^"]*(")/g,
           (_match, prefix: string, suffix: string) => `${prefix}${canonicalHref(req, origin)}${suffix}`,
+        )
+        .replace(
+          /(<(?:meta)\s+(?:property="og:image"|name="twitter:image")\s+content=")https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?/g,
+          `$1${origin}`,
+        )
+        .replace(
+          /(<script[^>]*id="nexus-structured-data"[^>]*>)([\s\S]*?)(<\/script>)/g,
+          (_match, prefix: string, json: string, suffix: string) =>
+            `${prefix}${json.replace(/https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?/g, origin)}${suffix}`,
         );
 
       const headers = new Headers(response.headers);
