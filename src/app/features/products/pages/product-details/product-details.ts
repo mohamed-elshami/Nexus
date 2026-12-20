@@ -6,6 +6,7 @@ import {
   HostListener,
   OnInit,
   PLATFORM_ID,
+  RESPONSE_INIT,
   computed,
   effect,
   inject,
@@ -24,11 +25,12 @@ import { WishlistService } from '../../../wishlist/services/wishlist.service';
 import { Product, Products } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
 import { AuthService } from '../../../auth/services/auth.service';
+import { NotFound } from '../../../info/pages/not-found/not-found';
 import { ReviewMutationResponse } from '../../../reviews/models/review.model';
 
 @Component({
   selector: 'app-product-details',
-  imports: [Breadcrumbs, RouterLink, DecimalPipe, DatePipe],
+  imports: [Breadcrumbs, RouterLink, DecimalPipe, DatePipe, NotFound],
   templateUrl: './product-details.html',
 })
 export class ProductDetails implements OnInit {
@@ -42,6 +44,7 @@ export class ProductDetails implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly responseInit = inject(RESPONSE_INIT, { optional: true });
 
   readonly reviewSubmitting = signal(false);
   readonly reviewError = signal<string | null>(null);
@@ -54,6 +57,7 @@ export class ProductDetails implements OnInit {
   readonly product = this.productService.product;
   readonly loading = this.productService.loading;
   readonly error = this.productService.error;
+  readonly notFound = this.productService.notFound;
 
   readonly id = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
@@ -182,6 +186,20 @@ export class ProductDetails implements OnInit {
         return;
       }
       this.loadRelated(item.category._id, item._id);
+    });
+
+    effect(() => {
+      if (!this.notFound()) {
+        return;
+      }
+      if (this.responseInit) {
+        this.responseInit.status = 404;
+      }
+      this.pageMeta.apply({
+        title: 'Page Not Found',
+        description: 'The page you requested could not be found on Nexus.',
+        robots: 'noindex,follow',
+      });
     });
 
     effect(() => {
