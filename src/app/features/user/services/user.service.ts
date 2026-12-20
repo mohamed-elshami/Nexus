@@ -90,6 +90,40 @@ export class UserService {
       this.getMe(id);
       this.getAddresses();
     });
+
+    // On a full page load the user id can be read from the saved token,
+    // so the profile does not depend on the token verification response.
+    const restoredId = this.userIdFromToken();
+    if (restoredId && !this._user()) {
+      this.getMe(restoredId);
+    }
+  }
+
+  loadCurrentUser(): void {
+    if (this._user()) {
+      return;
+    }
+    const id = this.userIdFromToken();
+    if (id) {
+      this.getMe(id);
+    }
+  }
+
+  private userIdFromToken(): string | null {
+    const token = this.authService.token();
+    const payload = token?.split('.')[1];
+    if (!payload || !isPlatformBrowser(this.platformId)) {
+      return null;
+    }
+    try {
+      const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const decoded = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='))) as {
+        id?: string;
+      };
+      return decoded.id ?? null;
+    } catch {
+      return null;
+    }
   }
 
   getMe(id: string): void {

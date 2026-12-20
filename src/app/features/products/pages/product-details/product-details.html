@@ -356,12 +356,19 @@
             <button
               type="button"
               class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-surface-container-highest text-label-lg font-bold text-primary transition-all hover:bg-primary-fixed active:scale-[0.98] disabled:opacity-50"
-              [disabled]="item.quantity <= 0"
+              [disabled]="item.quantity <= 0 || buyNowPending()"
               (click)="onBuyNow()"
             >
               <span class="material-symbols-outlined text-[20px]">flash_on</span>
-              Instant Checkout with 1-Click
+              @if (buyNowPending()) {
+                Adding to your bag…
+              } @else {
+                Instant Checkout with 1-Click
+              }
             </button>
+            @if (cartError()) {
+              <p class="text-body-sm text-error" role="alert">{{ cartError() }}</p>
+            }
           </div>
 
           @if (cartAlertVisible() && cartMessage()) {
@@ -742,16 +749,6 @@
                 </div>
               </div>
               <p class="mt-1 text-body-md leading-relaxed text-on-surface">{{ review.review }}</p>
-              <div class="flex items-center gap-space-md pt-space-xs text-label-sm text-on-surface-variant">
-                <button type="button" class="flex items-center gap-1 transition-colors hover:text-primary">
-                  <span class="material-symbols-outlined text-[16px]">thumb_up</span>
-                  Helpful
-                </button>
-                <span class="opacity-30">•</span>
-                <button type="button" class="transition-colors hover:text-primary">
-                  Report comment
-                </button>
-              </div>
             </article>
           }
         </div>

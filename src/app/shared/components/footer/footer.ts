@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 interface FooterLink {
@@ -14,10 +15,36 @@ interface FooterLinkSection {
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './footer.html',
 })
 export class Footer {
+  readonly newsletterEmail = signal('');
+  readonly newsletterMessage = signal<string | null>(null);
+  readonly newsletterError = signal(false);
+
+  joinNewsletter(event: Event): void {
+    event.preventDefault();
+    const email = this.newsletterEmail().trim();
+
+    if (!email) {
+      this.newsletterError.set(true);
+      this.newsletterMessage.set('Enter your email address.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.newsletterError.set(true);
+      this.newsletterMessage.set('Enter a valid email address.');
+      return;
+    }
+
+    this.newsletterError.set(false);
+    this.newsletterMessage.set(
+      'Newsletter signup is not available yet, so this email was not subscribed.',
+    );
+  }
+
   readonly linkSections: FooterLinkSection[] = [
     {
       title: 'Shopping Categories',

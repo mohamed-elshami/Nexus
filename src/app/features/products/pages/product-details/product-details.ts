@@ -70,6 +70,8 @@ export class ProductDetails implements OnInit {
   });
   readonly writeReviewOpen = signal(false);
   readonly cartAlertVisible = signal(false);
+  readonly buyNowPending = signal(false);
+  readonly cartError = this.cartService.error;
   readonly relatedProducts = signal<Product[]>([]);
   readonly draftRating = signal(4);
   readonly draftComment = signal('');
@@ -182,6 +184,23 @@ export class ProductDetails implements OnInit {
         return;
       }
       this.loadRelated(item.category._id, item._id);
+    });
+
+    effect(() => {
+      if (!this.buyNowPending() || this.cartMutating()) {
+        return;
+      }
+
+      const added = Boolean(this.cartMessage());
+      const failed = Boolean(this.cartError());
+      if (!added && !failed) {
+        return;
+      }
+
+      this.buyNowPending.set(false);
+      if (added) {
+        void this.router.navigateByUrl('/checkout');
+      }
     });
 
     effect(() => {
@@ -320,7 +339,21 @@ export class ProductDetails implements OnInit {
   }
 
   onBuyNow(): void {
-    this.onAddToCart();
+    const item = this.product();
+    if (!item || this.buyNowPending() || this.cartMutating()) {
+      return;
+    }
+
+    if (!this.authService.isAuthenticated()) {
+      void this.router.navigate(['/login'], {
+        queryParams: { returnUrl: this.router.url },
+      });
+      return;
+    }
+
+    this.cartService.clearStatus();
+    this.buyNowPending.set(true);
+    this.cartService.addToCart(item._id, this.quantity());
   }
 
   addRelatedToCart(productId: string, event: Event): void {

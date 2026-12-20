@@ -137,9 +137,15 @@ export class Profile implements OnInit {
     });
 
     effect(() => {
-      if (!this.isAuthenticated()) {
-        void this.router.navigateByUrl('/login');
+      // The token cookie is only readable in the browser. Redirecting on the
+      // server would send a signed-in visitor to /login, and login would then
+      // send that visitor home.
+      if (!isPlatformBrowser(this.platformId) || this.isAuthenticated()) {
+        return;
       }
+      void this.router.navigate(['/login'], {
+        queryParams: { returnUrl: this.router.url },
+      });
     });
 
     effect(() => {
@@ -174,6 +180,7 @@ export class Profile implements OnInit {
 
   ngOnInit(): void {
     this.userService.getAddresses();
+    this.userService.loadCurrentUser();
 
     this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((fragment) => {
       if (fragment === 'addresses') {

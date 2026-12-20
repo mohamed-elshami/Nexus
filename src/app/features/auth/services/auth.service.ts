@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { Observable, Subject, catchError, finalize, map, of, switchMap } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, catchError, finalize, map, of, switchMap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { API_ENDPOINTS } from '../../../core/constants/api-endpoints';
 import {
@@ -50,7 +50,7 @@ export class AuthService {
   private readonly verifyResetCodeRequest$ = new Subject<VerifyResetCodePayload>();
   private readonly resetPasswordRequest$ = new Subject<ResetPasswordPayload>();
   private readonly verifyTokenRequest$ = new Subject<string>();
-  private readonly sessionUserId$ = new Subject<string | null>();
+  private readonly sessionUserId$ = new BehaviorSubject<string | null>(null);
 
   readonly sessionUserId: Observable<string | null> = this.sessionUserId$.asObservable();
 
