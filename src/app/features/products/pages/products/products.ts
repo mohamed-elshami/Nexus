@@ -26,6 +26,7 @@ import {
   ProductFilters,
 } from '../../components/product-filters/product-filters';
 import { CartService } from '../../../cart/services/cart.service';
+import { WishlistService } from '../../../wishlist/services/wishlist.service';
 import { Product, ProductQueryParams } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
 
@@ -50,6 +51,7 @@ export class Products implements OnInit {
   private readonly brandService = inject(BrandService);
   private readonly subcategoryService = inject(SubcategoryService);
   private readonly cartService = inject(CartService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
@@ -342,8 +344,12 @@ export class Products implements OnInit {
     this.cartService.addToCart(product._id);
   }
 
-  onToggleWishlist(_product: Product): void {
-    // Wishlist service not wired yet
+  onToggleWishlist(product: Product): void {
+    this.wishlistService.toggle(product._id || product.id);
+  }
+
+  isWishlisted(product: Product): boolean {
+    return this.wishlistService.ids().has(product._id || product.id);
   }
 
   private syncQueryParams(query: ProductQueryParams, view = this.viewMode()): void {

@@ -306,6 +306,7 @@
           @for (product of products(); track product._id) {
             <app-grid-product-card
               [product]="product"
+              [wishlistActive]="isWishlisted(product)"
               (addToCart)="onAddToCart($event)"
               (toggleWishlist)="onToggleWishlist($event)"
             />
@@ -316,6 +317,7 @@
           @for (product of products(); track product._id) {
             <app-list-product-card
               [product]="product"
+              [wishlistActive]="isWishlisted(product)"
               (addToCart)="onAddToCart($event)"
               (toggleWishlist)="onToggleWishlist($event)"
             />

@@ -16,6 +16,7 @@ import { AuthService } from '../../../features/auth/services/auth.service';
 import { CartService } from '../../../features/cart/services/cart.service';
 import { CategoryService } from '../../../features/categories/services/category.service';
 import { UserService } from '../../../features/user/services/user.service';
+import { WishlistService } from '../../../features/wishlist/services/wishlist.service';
 
 @Component({
   selector: 'app-header',
@@ -27,6 +28,7 @@ export class Header implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly userService = inject(UserService);
   private readonly cartService = inject(CartService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
@@ -36,6 +38,7 @@ export class Header implements OnInit {
   readonly isAuthenticated = this.authService.isAuthenticated;
   readonly cartItemCount = this.cartService.numOfCartItems;
   readonly cartTotal = this.cartService.totalCartPrice;
+  readonly wishlistCount = this.wishlistService.count;
   readonly menuOpen = signal(false);
   readonly categoryMenuOpen = signal(false);
   readonly userMenuOpen = signal(false);

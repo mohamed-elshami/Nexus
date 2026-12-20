@@ -100,6 +100,8 @@
                 type="button"
                 class="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface shadow-md transition-colors hover:bg-surface-container"
                 title="Zoom In"
+                aria-label="Zoom In"
+                (click)="openZoom()"
               >
                 <span class="material-symbols-outlined text-[20px]">zoom_in</span>
               </button>
@@ -810,5 +812,58 @@
         </div>
       </div>
     }
+  }
+
+  @if (zoomOpen() && product(); as item) {
+    <div
+      class="fixed inset-0 z-[200] flex items-center justify-center bg-inverse-surface/80 p-space-md backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Zoomed product image"
+      (click)="closeZoom()"
+    >
+      <button
+        type="button"
+        class="absolute top-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface shadow-md transition-colors hover:bg-surface-container"
+        aria-label="Close zoom"
+        (click)="closeZoom(); $event.stopPropagation()"
+      >
+        <span class="material-symbols-outlined text-[24px]">close</span>
+      </button>
+
+      @if (galleryImages().length > 1) {
+        <button
+          type="button"
+          class="absolute top-1/2 left-4 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface shadow-md transition-colors hover:bg-surface-container"
+          aria-label="Previous image"
+          (click)="prevImage(); $event.stopPropagation()"
+        >
+          <span class="material-symbols-outlined text-[24px]">chevron_left</span>
+        </button>
+        <button
+          type="button"
+          class="absolute top-1/2 right-4 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface shadow-md transition-colors hover:bg-surface-container"
+          aria-label="Next image"
+          (click)="nextImage(); $event.stopPropagation()"
+        >
+          <span class="material-symbols-outlined text-[24px]">chevron_right</span>
+        </button>
+      }
+
+      <img
+        [src]="activeImage()"
+        [alt]="item.title"
+        class="max-h-[90vh] max-w-[min(90vw,1100px)] rounded-xl bg-surface-container-lowest object-contain shadow-modal"
+        (click)="$event.stopPropagation()"
+      />
+
+      @if (galleryImages().length > 1) {
+        <span
+          class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-surface-container-lowest/90 px-space-sm py-1 text-label-sm font-medium text-on-surface"
+        >
+          {{ activeImageIndex() + 1 }} / {{ galleryImages().length }}
+        </span>
+      }
+    </div>
   }
 </section>
